@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getCurrentWindow } from '@tauri-apps/api/window';
 import { invoke } from '@tauri-apps/api/core';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import { Editor } from '../domains/editor/core/Editor';
@@ -9,20 +8,18 @@ import {
   getWorkspaceContext,
   useWorkspaceStore,
 } from '../domains/workspace/state/workspaceStore';
-import { useEditorStore } from '../domains/editor/state/editorStore';
 import { useStatusStore } from '../state/slices/statusSlice';
 import { useNotificationStore } from '../state/slices/notificationSlice';
 import { useSettingsStore } from '../domains/settings/state/settingsStore';
 import { useViewModeStore } from '../state/slices/viewModeSlice';
 import { StatusBar } from '../ui/statusbar/StatusBar';
-import { AutosaveService } from '../domains/file/services/AutosaveService';
 import { FsService } from '../domains/file/services/FsService';
+import { extractDroppedPaths } from '../domains/workspace/services/droppedPaths';
 import { scheduleTauriBridgeWarmup } from '../services/runtime/TauriWarmup';
 import {
   getInitialFilePath,
   listenFileOpen,
 } from '../services/startup/StartupService';
-import { ErrorService } from '../services/error/ErrorService';
 import { showLevel2Notification } from '../services/error/level2Notification';
 import { createRetryAction } from '../services/error/retryActions';
 import { useNativeMenuBridge } from './useNativeMenuBridge';
@@ -46,11 +43,6 @@ import {
   type LocalePreference,
 } from '../shared/i18n';
 import {
-  filterSavableDirtyPaths,
-  getCloseAction,
-  getForceCloseHint,
-} from './closeWorkflow';
-import {
   registerFileCommands,
   registerEditCommands,
   registerFormatCommands,
@@ -66,93 +58,13 @@ import { AppChrome } from './AppChrome';
 import { NotificationHost } from '../ui/notifications/NotificationHost';
 import { createAppChromeModel } from '../ui/chrome/chromeState';
 import { getWorkspaceIndicatorLabel } from '../domains/workspace/services/workspaceIndicator';
-import {
-  addFolderToWorkspaceByDialog,
-  handleDroppedFolderPaths,
-  openWorkspace,
-  openWorkspaceFile,
-} from '../domains/workspace/services/WorkspaceManager';
-import {
-  classifyDroppedPaths,
-  extractDroppedPaths,
-} from '../domains/workspace/services/droppedPaths';
-import {
-  handleDropToEditor,
-  handleDropToSidebar,
-} from '../domains/file/services/SingleFileDropHandler';
-import type { DropHandlerDeps } from '../domains/file/services/types';
-import { showFileConflictDialog } from '../ui/components/Dialog/FileConflictDialog.tsx';
-import { useFileTreeStore } from '../domains/file/state/fileStore';
+import { useAppDragDrop } from './hooks/useAppDragDrop';
+import { useAppWindowClose } from './hooks/useAppWindowClose';
+import { useAppRecentItems } from './hooks/useAppRecentItems';
 import './App.css';
-
-type DropZone = { sidebar: boolean; main: boolean };
-
-function getDropZone(
-  sidebarRef: HTMLElement | null,
-  mainRef: HTMLElement | null,
-  x: number,
-  y: number,
-): DropZone {
-  return {
-    sidebar: isPointInsideElement(sidebarRef, x, y),
-    main: isPointInsideElement(mainRef, x, y),
-  };
-}
-
-function buildDropHandlerDeps(
-  hasWorkspace: boolean,
-  setEditorDragOver: (v: boolean) => void,
-  setEditorDropBlocked: (v: boolean, reason?: string) => void,
-): DropHandlerDeps {
-  return {
-    selectedPath: useFileTreeStore.getState().selectedPath,
-    rootFolders: useFileTreeStore.getState().rootFolders,
-    hasWorkspace,
-    onOpenFile: workspaceActions.openFile,
-    onRefreshFileTree: async (rootPath: string) => {
-      const nodes = await FsService.listTree(rootPath);
-      useFileTreeStore.getState().setNodes(rootPath, nodes);
-    },
-    onShowStatus: (type: 'success' | 'error' | 'info', message: string) => {
-      const statusMap: Record<
-        'success' | 'error' | 'info',
-        'idle' | 'loading' | 'error'
-      > = {
-        success: 'idle',
-        error: 'error',
-        info: 'loading',
-      };
-      useStatusStore.getState().setStatus(statusMap[type], message);
-    },
-    showConflictDialog: async (fileName: string) =>
-      showFileConflictDialog(fileName),
-    onSetDragOver: setEditorDragOver,
-    onSetDropBlocked: setEditorDropBlocked,
-    isSaving: () => false,
-  };
-}
-
-function flattenRecentItems(
-  data: Awaited<ReturnType<typeof RecentItemsService.getAll>>,
-): RecentItem[] {
-  return [...data.workspaces, ...data.folders, ...data.files];
-}
 
 const OPEN_RECENT_ITEM_EVENT = 'writer:open-recent-item';
 const CLEAR_RECENT_ITEMS_EVENT = 'writer:clear-recent-items';
-
-function isPointInsideElement(
-  element: HTMLElement | null,
-  x: number,
-  y: number,
-): boolean {
-  if (!element) {
-    return false;
-  }
-
-  const rect = element.getBoundingClientRect();
-  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-}
 
 function App() {
   const { folders, activeFile, workspaceFile, isDirty } = useWorkspaceStore();
@@ -197,28 +109,17 @@ function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isRecentMenuOpen, setIsRecentMenuOpen] = useState(false);
-  const [isEditorDragOver, setIsEditorDragOver] = useState(false);
-  const [isEditorDropBlocked, setIsEditorDropBlocked] = useState(false);
-  const [isSidebarDragOver, setIsSidebarDragOver] = useState(false);
-  const [dragClassificationType, setDragClassificationType] = useState<
-    'files' | 'folders' | null
-  >(null);
-  const [recentItems, setRecentItems] = useState<RecentItem[]>([]);
   const [localePreference, setLocalePreferenceState] =
     useState<LocalePreference>(() => getLocalePreference());
   const { isHeaderAwake, isFooterAwake } = useFocusZenWakeup({
     enabled: isFocusZen,
   });
-  const isClosingRef = useRef(false);
-  const isProgrammaticCloseRef = useRef(false);
-  const forceCloseRequestedRef = useRef(false);
   const previousIsMinTierRef = useRef<boolean | null>(null);
   const sidebarVisibilityRef = useRef<boolean>(isSidebarVisible);
   const sidebarVisibilityBeforeMinRef = useRef<boolean | null>(null);
   const currentPathRef = useRef(currentPath);
   const mainDropZoneRef = useRef<HTMLElement | null>(null);
   const sidebarDropZoneRef = useRef<HTMLDivElement | null>(null);
-  const dragClassificationTypeRef = useRef<'files' | 'folders' | null>(null);
   const showStateDebug =
     import.meta.env.DEV && import.meta.env.VITE_SHOW_STATE_DEBUG === '1';
 
@@ -246,26 +147,6 @@ function App() {
     },
     [],
   );
-
-  const showCloseFailureBanner = useCallback((error: unknown) => {
-    useStatusStore.getState().setStatus('idle', null);
-    ErrorService.handleWithInfo(error, 'window-close', {
-      level: 'level3',
-      source: 'window-close',
-      reason: t('close.saveChangesFailed'),
-      suggestion: getForceCloseHint(),
-      dedupeKey: 'window-close:save-failed',
-      actions: [
-        {
-          label: t('close.closeAnyway'),
-          run: () => {
-            forceCloseRequestedRef.current = true;
-            void getCurrentWindow().close();
-          },
-        },
-      ],
-    });
-  }, []);
 
   const toggleSidebar = useCallback(() => {
     const nextVisible = !sidebarVisibilityRef.current;
@@ -299,6 +180,34 @@ function App() {
       hasOpenFile,
     ],
   );
+  const {
+    recentItems,
+    refreshRecentItems,
+    handleOpenFolder,
+    handleOpenWorkspaceFile,
+    handleAddFolderToWorkspace,
+    handleSelectWorkspace,
+    handleSelectFolder,
+    handleSelectFile,
+    handleSelectRecentItem,
+  } = useAppRecentItems(showLevel2AppError);
+
+  const {
+    isEditorDragOver,
+    setIsEditorDragOver,
+    isEditorDropBlocked,
+    isSidebarDragOver,
+    dragClassificationType,
+    handleDroppedFolders,
+  } = useAppDragDrop({
+    hasWorkspace,
+    sidebarDropZoneRef,
+    mainDropZoneRef,
+    refreshRecentItems,
+  });
+
+  useAppWindowClose(currentPathRef);
+
   const chrome = createAppChromeModel({
     hasRecentItems: recentItems.length > 0,
     isSidebarVisible,
@@ -314,161 +223,6 @@ function App() {
   const closeAbout = useCallback(() => setIsAboutOpen(false), []);
   const openRecentMenu = useCallback(() => setIsRecentMenuOpen(true), []);
   const closeRecentMenu = useCallback(() => setIsRecentMenuOpen(false), []);
-  const refreshRecentItems = useCallback(async () => {
-    const data = await RecentItemsService.getAll();
-    setRecentItems(flattenRecentItems(data));
-  }, []);
-  const handleOpenFolder = useCallback(async () => {
-    await openWorkspace();
-    await refreshRecentItems();
-  }, [refreshRecentItems]);
-  const handleOpenWorkspaceFile = useCallback(async () => {
-    await openWorkspaceFile();
-    await refreshRecentItems();
-  }, [refreshRecentItems]);
-  const handleAddFolderToWorkspace = useCallback(async () => {
-    await addFolderToWorkspaceByDialog();
-    await refreshRecentItems();
-  }, [refreshRecentItems]);
-  const handleDroppedFolders = useCallback(
-    async (paths: string[], openInNewWorkspace: boolean) => {
-      const droppedPaths = extractDroppedPaths(paths.map((path) => ({ path })));
-      const classification = await classifyDroppedPaths(
-        droppedPaths,
-        FsService.getPathKind,
-      );
-
-      if (classification.directories.length === 0) {
-        useStatusStore
-          .getState()
-          .setStatus('error', t('workspace.dragFoldersOnly'));
-        return;
-      }
-
-      await handleDroppedFolderPaths(classification.directories, {
-        openInNewWorkspace,
-      });
-      await refreshRecentItems();
-    },
-    [refreshRecentItems],
-  );
-
-  // Handle selection from recent menu
-  const handleSelectWorkspace = useCallback(
-    async (path: string) => {
-      try {
-        useStatusStore.getState().setStatus('loading', t('workspace.loading'));
-        const result = await workspaceActions.loadWorkspaceFile(path);
-        if (result.ok) {
-          useNotificationStore.getState().dismissLevel2();
-          await RecentItemsService.addWorkspace(path);
-          useStatusStore.getState().setStatus('idle');
-        } else {
-          showLevel2AppError(
-            new Error(result.errorMessage),
-            'app-recent-workspace',
-            result.errorMessage,
-            t('workspace.openWorkspaceRetrySuggestion'),
-            `app-recent-workspace:${path}`,
-            () => {
-              void handleSelectWorkspace(path);
-            },
-          );
-        }
-      } catch (error) {
-        showLevel2AppError(
-          error,
-          'app-recent-workspace',
-          t('workspace.openWorkspaceFailed'),
-          t('workspace.openWorkspaceRetrySuggestion'),
-          `app-recent-workspace:${path}`,
-          () => {
-            void handleSelectWorkspace(path);
-          },
-        );
-      }
-    },
-    [showLevel2AppError],
-  );
-
-  const handleSelectFolder = useCallback(
-    async (path: string) => {
-      try {
-        useStatusStore.getState().setStatus('loading', t('workspace.loading'));
-        await workspaceActions.loadWorkspace(path);
-        useNotificationStore.getState().dismissLevel2();
-        await RecentItemsService.addFolder(path);
-        useStatusStore.getState().setStatus('idle');
-      } catch (error) {
-        showLevel2AppError(
-          error,
-          'app-recent-folder',
-          t('workspace.openFolderFailed'),
-          t('workspace.openFolderRetrySuggestion'),
-          `app-recent-folder:${path}`,
-          () => {
-            void handleSelectFolder(path);
-          },
-        );
-      }
-    },
-    [showLevel2AppError],
-  );
-
-  const handleSelectFile = useCallback(
-    async (path: string) => {
-      try {
-        useStatusStore.getState().setStatus('loading', t('file.opening'));
-        const result = await workspaceActions.openFile(path);
-        if (result.ok) {
-          useNotificationStore.getState().dismissLevel2();
-          await RecentItemsService.addFile(path);
-          useStatusStore.getState().setStatus('idle');
-        } else {
-          showLevel2AppError(
-            new Error(result.reason),
-            'app-recent-file',
-            t('file.openFailed'),
-            t('workspace.openRetrySuggestion'),
-            `app-recent-file:${path}:${result.reason}`,
-            () => {
-              void handleSelectFile(path);
-            },
-          );
-        }
-      } catch (error) {
-        showLevel2AppError(
-          error,
-          'app-recent-file',
-          t('file.openFailed'),
-          t('workspace.openRetrySuggestion'),
-          `app-recent-file:${path}`,
-          () => {
-            void handleSelectFile(path);
-          },
-        );
-      }
-    },
-    [showLevel2AppError],
-  );
-  const handleSelectRecentItem = useCallback(
-    async (item: RecentItem) => {
-      if (item.type === 'workspace') {
-        await handleSelectWorkspace(item.path);
-      } else if (item.type === 'folder') {
-        await handleSelectFolder(item.path);
-      } else {
-        await handleSelectFile(item.path);
-      }
-      await refreshRecentItems();
-    },
-    [
-      handleSelectFile,
-      handleSelectFolder,
-      handleSelectWorkspace,
-      refreshRecentItems,
-    ],
-  );
 
   const handleLocalePreferenceChange = useCallback(
     (preference: LocalePreference) => {
@@ -584,197 +338,13 @@ function App() {
     enterZen(typewriterEnabledByUser);
   }, [enterZen, exitZen, isMinTier, typewriterEnabledByUser]);
 
-  useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    let mounted = true;
-
-    const clearDragState = () => {
-      if (!mounted) return;
-      dragClassificationTypeRef.current = null;
-      setIsSidebarDragOver(false);
-      setIsEditorDragOver(false);
-      setIsEditorDropBlocked(false);
-      setDragClassificationType(null);
-    };
-
-    const updateDragTargetForFiles = (zone: DropZone) => {
-      dragClassificationTypeRef.current = 'files';
-      setDragClassificationType('files');
-      if (zone.sidebar) {
-        setIsSidebarDragOver(true);
-        setIsEditorDragOver(false);
-        setIsEditorDropBlocked(false);
-      } else if (zone.main) {
-        setIsEditorDragOver(true);
-        setIsEditorDropBlocked(false);
-      } else {
-        clearDragState();
-      }
-    };
-
-    const updateDragTargetForFolders = (zone: DropZone) => {
-      dragClassificationTypeRef.current = 'folders';
-      setDragClassificationType('folders');
-      setIsSidebarDragOver(zone.sidebar);
-      setIsEditorDragOver(!hasWorkspace && !zone.sidebar && zone.main);
-      setIsEditorDropBlocked(hasWorkspace && !zone.sidebar && zone.main);
-    };
-
-    const updateDragTarget = async (paths: string[], x: number, y: number) => {
-      const classification = await classifyDroppedPaths(
-        paths,
-        FsService.getPathKind,
-      );
-      if (!mounted) {
-        clearDragState();
-        return;
-      }
-
-      const zone = getDropZone(
-        sidebarDropZoneRef.current,
-        mainDropZoneRef.current,
-        x,
-        y,
-      );
-
-      // TODO: 混合拖入（文件+文件夹）当前优先处理文件，后续需确认期望行为
-      // TODO: 多文件拖入当前只处理第一个文件，后续需确认是否支持批量打开
-      if (classification.files.length > 0) {
-        updateDragTargetForFiles(zone);
-        return;
-      }
-
-      if (classification.directories.length > 0) {
-        updateDragTargetForFolders(zone);
-        return;
-      }
-
-      clearDragState();
-    };
-
-    const handleDragOver = (x: number, y: number) => {
-      if (!mounted) return;
-      const zone = getDropZone(
-        sidebarDropZoneRef.current,
-        mainDropZoneRef.current,
-        x,
-        y,
-      );
-
-      // 使用缓存的分类结果，避免 over 事件覆盖 enter 设置的正确状态
-      const classification = dragClassificationTypeRef.current;
-      if (classification === 'files') {
-        updateDragTargetForFiles(zone);
-      } else if (classification === 'folders') {
-        updateDragTargetForFolders(zone);
-      }
-    };
-
-    const handleFileDrop = async (filePath: string, zone: DropZone) => {
-      const deps = buildDropHandlerDeps(
-        hasWorkspace,
-        setIsEditorDragOver,
-        setIsEditorDropBlocked,
-      );
-
-      if (zone.sidebar && hasWorkspace) {
-        await handleDropToSidebar(filePath, deps);
-      } else {
-        await handleDropToEditor(filePath, deps);
-      }
-      await refreshRecentItems();
-    };
-
-    const handleFolderDrop = async (directories: string[], zone: DropZone) => {
-      if (!zone.sidebar && !zone.main) return;
-
-      if (hasWorkspace && zone.main) {
-        useStatusStore
-          .getState()
-          .setStatus('error', t('workspace.dropInEditorDisabled'));
-        return;
-      }
-
-      // 有工作区且拖到侧边栏时，添加到现有工作区；否则打开新工作区
-      await handleDroppedFolderPaths(directories, {
-        openInNewWorkspace: !(hasWorkspace && zone.sidebar),
-      });
-      await refreshRecentItems();
-    };
-
-    const registerDragDrop = async () => {
-      try {
-        unlisten = await getCurrentWindow().onDragDropEvent(async (event) => {
-          if (event.payload.type === 'leave') {
-            clearDragState();
-            return;
-          }
-
-          const scale = window.devicePixelRatio || 1;
-          const x = event.payload.position.x / scale;
-          const y = event.payload.position.y / scale;
-
-          if (event.payload.type === 'enter') {
-            await updateDragTarget(event.payload.paths, x, y);
-            return;
-          }
-
-          if (event.payload.type === 'over') {
-            handleDragOver(x, y);
-            return;
-          }
-
-          const classification = await classifyDroppedPaths(
-            event.payload.paths,
-            FsService.getPathKind,
-          );
-          clearDragState();
-
-          if (!mounted) return;
-
-          const zone = getDropZone(
-            sidebarDropZoneRef.current,
-            mainDropZoneRef.current,
-            x,
-            y,
-          );
-
-          // TODO: 混合拖入（文件+文件夹）当前优先处理文件，后续需确认期望行为
-          // TODO: 多文件拖入当前只处理第一个文件，后续需确认是否支持批量打开
-          if (classification.files.length > 0) {
-            await handleFileDrop(classification.files[0], zone);
-            return;
-          }
-
-          if (classification.directories.length > 0) {
-            await handleFolderDrop(classification.directories, zone);
-            return;
-          }
-
-          useStatusStore
-            .getState()
-            .setStatus('error', t('workspace.dragFoldersOnly'));
-        });
-      } catch {
-        // Ignore in non-Tauri runtimes.
-      }
-    };
-
-    void registerDragDrop();
-
-    return () => {
-      mounted = false;
-      unlisten?.();
-    };
-  }, [hasWorkspace, refreshRecentItems]);
-
   // Warm up Tauri IPC on idle time to reduce first native dialog latency.
   useEffect(() => {
     scheduleTauriBridgeWarmup();
   }, []);
 
   const openFileFromPath = useCallback(
-    async (filePath: string) => {
+    async function openPath(filePath: string): Promise<void> {
       const exists = await FsService.checkExists(filePath);
       if (!exists) {
         showLevel2AppError(
@@ -784,7 +354,7 @@ function App() {
           t('fileDrop.openFailed'),
           `startup-file-open:${filePath}:missing`,
           () => {
-            void openFileFromPath(filePath);
+            void openPath(filePath);
           },
         );
         return;
@@ -802,7 +372,7 @@ function App() {
           t('workspace.openRetrySuggestion'),
           `startup-file-open:${filePath}:${result.reason ?? 'unknown'}`,
           () => {
-            void openFileFromPath(filePath);
+            void openPath(filePath);
           },
         );
       }
@@ -867,103 +437,6 @@ function App() {
   ]);
 
   // Handle window close requests (Tauri)
-  useEffect(() => {
-    let unlistenFn: (() => void) | undefined;
-    let isMounted = true;
-
-    const setupListener = async () => {
-      try {
-        const appWindow = getCurrentWindow();
-        const unlisten = await appWindow.onCloseRequested(async (event) => {
-          if (isProgrammaticCloseRef.current) {
-            return;
-          }
-
-          if (isClosingRef.current) {
-            event.preventDefault();
-            return;
-          }
-
-          const state = useEditorStore.getState();
-          const dirtyPaths = Object.entries(state.fileStates)
-            .filter(([, fileState]) => fileState.isDirty)
-            .map(([path]) => path);
-          const savableDirtyPaths = filterSavableDirtyPaths(
-            dirtyPaths,
-            currentPathRef.current,
-          );
-          const action = getCloseAction({
-            hasDirty: savableDirtyPaths.length > 0,
-            forceCloseRequested: forceCloseRequestedRef.current,
-          });
-
-          if (action === 'close_now') {
-            forceCloseRequestedRef.current = false;
-            return;
-          }
-
-          event.preventDefault();
-          isClosingRef.current = true;
-
-          try {
-            // Flush only files in current workspace; avoid invalid/stale paths.
-            for (const path of savableDirtyPaths) {
-              if (AutosaveService.isPending(path)) {
-                await AutosaveService.flush(path);
-              }
-            }
-
-            // Persist any remaining dirty in-memory states (no pending timer).
-            const latestFileStates = useEditorStore.getState().fileStates;
-            const remainingDirtyPaths = filterSavableDirtyPaths(
-              Object.entries(latestFileStates)
-                .filter(([, fileState]) => fileState.isDirty)
-                .map(([path]) => path),
-              currentPathRef.current,
-            );
-            for (const path of remainingDirtyPaths) {
-              const fileState = latestFileStates[path];
-              if (!fileState) continue;
-              await FsService.writeFileAtomic(path, fileState.content);
-              useEditorStore.getState().setDirty(path, false);
-            }
-
-            useNotificationStore.getState().dismissLevel3();
-            isProgrammaticCloseRef.current = true;
-            forceCloseRequestedRef.current = false;
-            await appWindow.close();
-          } catch (error) {
-            showCloseFailureBanner(error);
-            forceCloseRequestedRef.current = true;
-            isProgrammaticCloseRef.current = false;
-          } finally {
-            isClosingRef.current = false;
-          }
-        });
-
-        if (isMounted) {
-          unlistenFn = unlisten;
-        } else {
-          unlisten();
-        }
-      } catch (error) {
-        console.warn(
-          'Failed to setup Tauri window listener (ignore if in browser):',
-          error,
-        );
-      }
-    };
-
-    setupListener();
-
-    return () => {
-      isMounted = false;
-      if (unlistenFn) {
-        unlistenFn();
-      }
-    };
-  }, [showCloseFailureBanner]);
-
   return (
     <div
       className="app-container h-screen flex flex-col"

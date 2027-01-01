@@ -5,7 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 describe('App error notification wiring', () => {
   const currentDir = dirname(fileURLToPath(import.meta.url));
-  const source = readFileSync(join(currentDir, 'App.tsx'), 'utf-8');
+  const source = [
+    readFileSync(join(currentDir, 'App.tsx'), 'utf-8'),
+    readFileSync(join(currentDir, 'hooks', 'useAppRecentItems.ts'), 'utf-8'),
+    readFileSync(join(currentDir, 'hooks', 'useAppWindowClose.ts'), 'utf-8'),
+  ].join('\n');
 
   it('routes startup and recent-item open failures through level2 notifications', () => {
     expect(source).toContain('const showLevel2AppError = useCallback(');

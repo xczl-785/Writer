@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 describe('App folder-drop wiring', () => {
   const currentDir = dirname(fileURLToPath(import.meta.url));
-  const source = readFileSync(join(currentDir, 'App.tsx'), 'utf-8');
+  const source = [
+    readFileSync(join(currentDir, 'App.tsx'), 'utf-8'),
+    readFileSync(join(currentDir, 'hooks', 'useAppDragDrop.ts'), 'utf-8'),
+  ].join('\n');
 
   it('routes empty-state and editor drops through folder-only classification before workspace handling', () => {
     expect(source).toContain('getCurrentWindow().onDragDropEvent');
