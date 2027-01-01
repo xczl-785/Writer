@@ -2,8 +2,6 @@
  * Dialog Module
  *
  * Reusable dialog components for V5.
- *
- * @see docs/current/UI/UI_UX规范.md
  */
 
 export { showConfirmDialog, showDeleteConfirmDialog } from './ConfirmDialog';

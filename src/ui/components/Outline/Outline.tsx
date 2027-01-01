@@ -2,9 +2,6 @@
  * Outline Panel Component
  *
  * Displays document outline for quick navigation.
- *
- * @see docs/current/PM/V5 功能清单.md - INT-015: 大纲导航面板
- * @see docs/current/UI/UI_UX规范.md - V5 新增层：抽屉式大纲
  */
 
 import React, { useState, useEffect, useRef } from 'react';

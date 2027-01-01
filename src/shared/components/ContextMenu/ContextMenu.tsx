@@ -3,9 +3,6 @@
  *
  * A customizable right-click context menu that follows the V5 UI/UX specification.
  * Uses React Portal for proper z-index layering and keyboard navigation support.
- *
- * @see docs/current/UI/UI_UX规范.md - 3.1 上下文菜单
- * @see docs/current/UI/组件规范.md - 3.1 菜单项
  */
 
 import { useEffect, useRef, useCallback, useState } from 'react';

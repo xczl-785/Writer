@@ -1,8 +1,6 @@
 /**
  * Sidebar Component with File Tree and Context Menu
  * V6 适配版本 - 支持多根文件夹工作区
- *
- * @see docs/current/PM/V5 功能清单.md - INT-010: 文件树右键菜单
  */
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';

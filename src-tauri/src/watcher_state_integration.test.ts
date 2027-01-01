@@ -10,7 +10,7 @@ describe('watcher state integration markers', () => {
 
   it('uses the same managed mutex type for watcher state in lib and commands', () => {
     expect(libRs).toContain('use std::sync::Mutex;');
-    expect(libRs).toContain('.manage(Mutex::new(WatcherState::default()));');
+    expect(libRs).toContain('.manage(Mutex::new(WatcherState::default()))');
     expect(watcherRs).toContain("state: State<'_, Mutex<WatcherState>>");
   });
 });

@@ -3,9 +3,6 @@
  *
  * Manages persistent storage of recently opened workspaces, folders, and files.
  * Uses Tauri file system storage (app config directory) for cross-platform persistence.
- *
- * @see docs/current/阶段文档/V6-工作区功能需求文档.md - WS-09, WS-10
- * @see docs/current/阶段文档/V6-工作区交互设计规范.md - 2.5 最近项目菜单
  */
 
 import { FsService } from '../../file/services/FsService';

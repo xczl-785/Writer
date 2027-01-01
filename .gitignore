@@ -10,6 +10,7 @@ Desktop.ini
 node_modules/
 dist/
 dist-ssr/
+coverage/
 *.tsbuildinfo
 .eslintcache
 
@@ -28,8 +29,5 @@ dist-ssr/
 .claude/
 
 # 5. Local Custom Throwaways
-docs/archive/evidence/
 test-workspace/
 .worktrees/
-
-# Manual annotations for UML diagrams

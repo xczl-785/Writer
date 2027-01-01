@@ -3,9 +3,6 @@
  *
  * A floating toolbar that appears when text is selected,
  * providing quick formatting options.
- *
- * @see docs/current/PM/V5 功能清单.md - INT-011: 编辑器右键菜单
- * @see docs/current/UI/UI_UX规范.md - 3.1 上下文菜单
  */
 
 import React from 'react';

@@ -2,8 +2,6 @@
  * Menu Divider Component
  *
  * Visual separator between menu items.
- *
- * @see docs/current/UI/组件规范.md
  */
 
 import React from 'react';

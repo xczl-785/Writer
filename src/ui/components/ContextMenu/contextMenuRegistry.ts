@@ -3,8 +3,6 @@
  *
  * Centralized registry for context menu items across the application.
  * Supports dynamic registration, context-aware menus, and keyboard shortcuts.
- *
- * @see docs/current/DEV/架构方案与技术风险评估.md - 4.2.1 右键菜单注册中心
  */
 
 import type { ReactNode } from 'react';

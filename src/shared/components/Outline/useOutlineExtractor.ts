@@ -2,8 +2,6 @@
  * Outline Extractor Hook
  *
  * Extracts heading structure from TipTap editor for outline navigation.
- *
- * @see docs/current/DEV/架构方案与技术风险评估.md - 4.2.3 大纲提取器
  */
 
 import { useCallback, useEffect, useState } from 'react';

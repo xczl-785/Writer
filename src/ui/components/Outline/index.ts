@@ -2,8 +2,6 @@
  * Outline Module
  *
  * Document outline navigation components.
- *
- * @see docs/current/PM/V5 功能清单.md - INT-015: 大纲导航面板
  */
 
 export { Outline } from './Outline';

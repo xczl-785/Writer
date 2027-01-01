@@ -2,8 +2,6 @@
  * Menu Item Component
  *
  * Individual menu item with support for icons, shortcuts, and danger styling.
- *
- * @see docs/current/UI/组件规范.md - 3.1 菜单项
  */
 
 import React, { useEffect, useRef } from 'react';

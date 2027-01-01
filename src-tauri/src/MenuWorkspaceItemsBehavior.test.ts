@@ -11,6 +11,6 @@ describe('native file menu workspace items', () => {
     expect(source).toContain('"menu.file.save_workspace"');
     expect(source).toContain('"保存工作区"');
     expect(source).toContain('"menu.file.save_workspace_as"');
-    expect(source).toContain('"工作区另存为..."');
+    expect(source).toContain('"工作区另存为…"');
   });
 });

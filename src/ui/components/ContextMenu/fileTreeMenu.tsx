@@ -2,8 +2,6 @@
  * File Tree Context Menu Configuration
  *
  * Defines menu items for the file tree context menu.
- *
- * @see docs/current/PM/V5 功能清单.md - INT-010: 文件树右键菜单
  */
 
 import {

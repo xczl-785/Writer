@@ -9,8 +9,8 @@
 ## 快速使用
 
 ```bash
-npm run uml:gen              # 全量生成
-npm run uml:gen -- --module domains/file  # 只生成指定模块
+pnpm run uml:gen                          # 全量生成
+pnpm run uml:gen -- --module domains/file # 只生成指定模块
 ```
 
 ---
@@ -18,17 +18,18 @@ npm run uml:gen -- --module domains/file  # 只生成指定模块
 ## 目录结构
 
 ```
-generated/
-├── auto/                    # 自动生成，随代码提交
-│   ├── domains/             # 领域模块
-│   ├── services/            # 服务层
-│   ├── state/               # 状态管理
-│   ├── ui/                  # UI 组件
-│   └── modules.puml         # 模块关系总图
-│
-└── overlay/                 # 人工标注（可选）
-    └── notes/               # 设计意图说明
+docs/generated/
+└── auto/                    # 自动生成，随代码提交
+    ├── domains/             # 领域模块
+    ├── services/            # 服务层
+    ├── shared/              # 共享组件
+    ├── state/               # 状态管理
+    ├── ui/                  # UI 组件
+    ├── modules.puml         # 模块关系总图
+    └── types.puml           # 类型关系图
 ```
+
+本目录只有自动生成产物；设计意图与行为约束写在对应的 capability 文档里（见 [`docs/capability/`](../capability/README.md)）。
 
 ---
 
@@ -74,7 +75,7 @@ generated/
 
 ### 3. 更新时机
 
-- 手动更新：`npm run uml:gen`，然后提交变更
+- 手动更新：`pnpm run uml:gen`，然后提交变更
 - 建议：在完成重要功能或重构后重新生成
 
 ---
@@ -105,10 +106,10 @@ merge_modules:
 ## FAQ
 
 **Q: 图过时了怎么办？**
-A: 运行 `npm run uml:gen` 重新生成，然后提交变更。
+A: 运行 `pnpm run uml:gen` 重新生成，然后提交变更。
 
 **Q: 某个模块没有生成？**
 A: 该模块可能没有类或接口。脚本只提取类和接口。
 
 **Q: 如何添加设计意图说明？**
-A: 编辑 `overlay/notes/*.puml`，使用 PlantUML note 语法。
+A: 写在对应 capability 文档中，不要手改 `auto/` 下的生成产物（会被下次生成覆盖）。

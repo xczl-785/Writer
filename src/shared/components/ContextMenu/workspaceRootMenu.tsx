@@ -2,8 +2,6 @@
  * Workspace Root Folder Context Menu Configuration
  *
  * Defines menu items for the workspace root folder header context menu.
- *
- * @see docs/current/PM/V5 功能清单.md - INT-010: 文件树右键菜单
  */
 
 import { FilePlus, FolderPlus, FolderMinus, Folder, Copy } from 'lucide-react';

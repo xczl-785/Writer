@@ -142,7 +142,7 @@ FsService 所有方法均通过 `@tauri-apps/api/core` 的 `invoke` 函数调用
 
 ## Uncertainties
 
-- `src/services/fs/` 目录为空，可能为历史遗留或预留目录，需确认是否应删除
+- （已消解）此前记录的 `src/services/fs/` 空目录已不存在，文件系统实现的唯一入口是 `src/domains/file/services/FsService.ts`
 
 ---
 

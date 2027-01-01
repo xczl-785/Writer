@@ -8,7 +8,7 @@
 - **scope**: 包括 undo/redo 快捷键、history 栈初始化/重置规则、文档加载不进入历史、文件切换清栈；不包括 autosave 脏标记、文件系统持久化
 - **entry_points**:
   - useUndoRedo hook（Mod-z / Mod-y / Mod-Shift-z）
-  - editor.commands.loadDocument（文档加载专用命令，待实现）
+  - editor.commands.loadDocument（文档加载专用命令）
   - ProseMirror history 插件（由 StarterKit 提供）
 - **shared_with**: autosave（共享"用户编辑 vs 程序加载"的区分语义）
 - **check_on_change**:
