@@ -8,7 +8,7 @@ import {
 } from '../../domains/workspace/state/workspaceStore';
 import { FsService } from '../../domains/file/services/FsService';
 import { countCharacters } from './statusBarUtils';
-import { getWorkspaceIndicatorLabel } from './workspaceIndicator';
+import { getWorkspaceIndicatorLabel } from '../../domains/workspace/services/workspaceIndicator';
 import { t } from '../../shared/i18n';
 import { useNotificationStore } from '../../state/slices/notificationSlice';
 import './StatusBar.css';

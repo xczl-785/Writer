@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { LocalePreference } from '../../../shared/i18n';
 
-export type SettingsLocalePreference = 'system' | 'zh-CN' | 'en-US';
+export type SettingsLocalePreference = LocalePreference;
 
 export interface SettingsStorageAdapter {
   getItem: (key: string) => string | null;

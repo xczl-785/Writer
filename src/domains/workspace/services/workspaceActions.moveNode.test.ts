@@ -103,10 +103,6 @@ vi.mock('../../../services/filewatcher', () => ({
   FileWatcherService: {},
 }));
 
-vi.mock('../../../ui/components/Dialog', () => ({
-  showConfirmDialog: vi.fn(),
-}));
-
 vi.mock('../../../shared/i18n', () => ({
   t: (key: string) => key,
 }));

@@ -1,8 +1,8 @@
 ﻿import {
   getWorkspaceContext,
   type WorkspaceState,
-} from '../../domains/workspace/state/workspaceStore';
-import { t } from '../../shared/i18n';
+} from '../state/workspaceStore';
+import { t } from '../../../shared/i18n';
 
 const WORKSPACE_FILE_SUFFIX = '.writer-workspace';
 

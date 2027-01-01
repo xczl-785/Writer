@@ -65,7 +65,7 @@ import { useFocusZenWakeup } from '../ui/layout/useFocusZenWakeup';
 import { AppChrome } from './AppChrome';
 import { NotificationHost } from '../ui/notifications/NotificationHost';
 import { createAppChromeModel } from '../ui/chrome/chromeState';
-import { getWorkspaceIndicatorLabel } from '../ui/statusbar/workspaceIndicator';
+import { getWorkspaceIndicatorLabel } from '../domains/workspace/services/workspaceIndicator';
 import {
   addFolderToWorkspaceByDialog,
   handleDroppedFolderPaths,

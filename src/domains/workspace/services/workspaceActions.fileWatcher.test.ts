@@ -266,14 +266,10 @@ vi.mock('../../../services/filewatcher', () => ({
   },
 }));
 
-vi.mock('../../../utils/pathUtils', async () => {
-  const actual = await vi.importActual('../../../utils/pathUtils');
+vi.mock('../../../shared/utils/pathUtils', async () => {
+  const actual = await vi.importActual('../../../shared/utils/pathUtils');
   return actual;
 });
-
-vi.mock('../../../ui/components/Dialog', () => ({
-  showConfirmDialog: mocks.showConfirmDialog,
-}));
 
 vi.mock('../../../shared/i18n', () => ({
   t: (key: string) => key,
@@ -284,7 +280,9 @@ vi.mock('../../../types/WorkspaceErrors', () => ({
   inferErrorType: vi.fn(),
 }));
 
-const { workspaceActions } = await import('./workspaceActions');
+const { workspaceActions, registerWorkspaceConfirmDialogHandler } =
+  await import('./workspaceActions');
+registerWorkspaceConfirmDialogHandler(mocks.showConfirmDialog);
 
 describe('workspace watcher refresh behavior', () => {
   const initialNodes: FileNode[] = [

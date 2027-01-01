@@ -12,7 +12,7 @@ import { RecentItemsService } from './RecentItemsService';
 import {
   buildDefaultWorkspaceFileName,
   getWorkspaceFileBaseName,
-} from '../../../ui/statusbar/workspaceIndicator';
+} from './workspaceIndicator';
 import { t } from '../../../shared/i18n';
 import { getSupportedExtensions } from '../../file/utils/fileTypeUtils';
 

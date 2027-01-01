@@ -14,11 +14,14 @@ import {
 } from 'lucide-react';
 import type { MenuItem } from '../ContextMenu/contextMenuRegistry';
 import { divider } from '../ContextMenu/contextMenuRegistry';
-import type { FileNode } from '../../../state/types';
 import { t } from '../../i18n';
 
+export interface FileTreeMenuNode {
+  type: 'file' | 'directory';
+}
+
 export interface FileTreeMenuContext {
-  node: FileNode;
+  node: FileTreeMenuNode;
   onNewFile: () => void;
   onNewFolder: () => void;
   onRename: () => void;

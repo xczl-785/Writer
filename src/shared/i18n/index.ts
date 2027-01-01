@@ -1,15 +1,23 @@
 import { MESSAGES, type AppLocale } from './messages';
-import {
-  useSettingsStore,
-  type SettingsLocalePreference,
-} from '../../domains/settings/state/settingsStore';
 
 const DEFAULT_LOCALE: AppLocale = 'zh-CN';
 
-export type LocalePreference = SettingsLocalePreference;
+export type LocalePreference = 'system' | 'zh-CN' | 'en-US';
 
+export interface LocalePreferenceAdapter {
+  get: () => LocalePreference;
+  set: (preference: LocalePreference) => void;
+}
+
+let preferenceAdapter: LocalePreferenceAdapter | null = null;
 let currentLocale: AppLocale = DEFAULT_LOCALE;
 let localePreference: LocalePreference = 'system';
+
+export const configureLocalePreferenceAdapter = (
+  adapter: LocalePreferenceAdapter | null,
+): void => {
+  preferenceAdapter = adapter;
+};
 
 const normalizeLocale = (value: string | null | undefined): AppLocale => {
   if (!value) return DEFAULT_LOCALE;
@@ -30,7 +38,7 @@ const applyLocalePreference = (preference: LocalePreference): AppLocale => {
 };
 
 export const initLocale = (): AppLocale => {
-  localePreference = useSettingsStore.getState().localePreference;
+  localePreference = preferenceAdapter?.get() ?? localePreference;
   currentLocale = applyLocalePreference(localePreference);
   return currentLocale;
 };
@@ -38,14 +46,14 @@ export const initLocale = (): AppLocale => {
 export const setLocale = (locale: AppLocale): void => {
   localePreference = locale;
   currentLocale = locale;
-  useSettingsStore.getState().setLocalePreference(localePreference);
+  preferenceAdapter?.set(localePreference);
 };
 
 export const getLocale = (): AppLocale => currentLocale;
 
 export const setLocalePreference = (preference: LocalePreference): void => {
-  useSettingsStore.getState().setLocalePreference(preference);
-  localePreference = useSettingsStore.getState().localePreference;
+  preferenceAdapter?.set(preference);
+  localePreference = preferenceAdapter?.get() ?? preference;
   currentLocale = applyLocalePreference(localePreference);
 };
 
