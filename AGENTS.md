@@ -47,5 +47,5 @@ pnpm uml:gen      # 从 src/ 重新生成 docs/generated/**
 - 锁文件只有 `pnpm-lock.yaml`（CI 用 `pnpm install --frozen-lockfile`）；不要用 npm 生成新锁文件。
 - `coverage/` 是测试产物，已列入 `.gitignore`，不要提交它。
 - `src-tauri/src/` 下有 3 个 `.test.ts`（读取 Rust 源码做断言的轻量守卫测试），已由 `vitest.config.ts` 收集，`pnpm test` 会执行。
-- 组件存在 `src/ui/components/**` 与 `src/shared/components/**` 两份平行目录，多数文件内容相同；改动前先确认自己面对的是哪一份，不要只改一边。
+- `Dialog`、`Outline` 仍存在 `src/ui/components/**` 与 `src/shared/components/**` 两份平行目录（`ContextMenu` 已收口到 `src/shared/components/ContextMenu/`）；改动前先确认自己面对的是哪一份，不要只改一边。
 - 文档整理与集合治理走 `docs-workflow` 与 `docs-governance`；单篇文档职责问题走 `document-purpose`。

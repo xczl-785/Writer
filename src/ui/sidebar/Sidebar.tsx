@@ -28,9 +28,12 @@ import {
 } from '../../domains/workspace/services/createEntryCommands';
 import type { FileNode } from '../../state/types';
 import { useCreateEntry, type GhostNode } from './useCreateEntry';
-import { ContextMenu, useContextMenu } from '../components/ContextMenu';
+import {
+  ContextMenu,
+  useContextMenu,
+} from '../../shared/components/ContextMenu';
 import { DragDropHint } from '../components/ErrorStates';
-import { getFileTreeMenuItems } from '../components/ContextMenu/fileTreeMenu';
+import { getFileTreeMenuItems } from '../../shared/components/ContextMenu/fileTreeMenu';
 import { showDeleteConfirmDialog } from '../components/Dialog';
 import { InlineInput, type InlineCommitTrigger } from './InlineInput';
 import { WorkspaceRootHeader } from './WorkspaceRootHeader';

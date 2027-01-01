@@ -38,7 +38,7 @@ import { useToolbarCommands } from '../hooks/useToolbarCommands';
 import {
   ContextMenu,
   useContextMenu,
-} from '../../../ui/components/ContextMenu';
+} from '../../../shared/components/ContextMenu';
 import { Breadcrumb } from '../../../ui/components/Breadcrumb';
 import {
   buildActiveFileBreadcrumb,

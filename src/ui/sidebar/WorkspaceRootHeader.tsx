@@ -4,8 +4,11 @@
 import React, { useCallback } from 'react';
 import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import { t } from '../../shared/i18n';
-import { ContextMenu, useContextMenu } from '../components/ContextMenu';
-import { getWorkspaceRootMenuItems } from '../components/ContextMenu/workspaceRootMenu';
+import {
+  ContextMenu,
+  useContextMenu,
+} from '../../shared/components/ContextMenu';
+import { getWorkspaceRootMenuItems } from '../../shared/components/ContextMenu/workspaceRootMenu';
 import { workspaceActions } from '../../domains/workspace/services/workspaceActions';
 import { FsService } from '../../domains/file/services/FsService';
 import { useStatusStore } from '../../state/slices/statusSlice';
