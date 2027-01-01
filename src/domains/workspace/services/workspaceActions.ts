@@ -2,11 +2,7 @@
 // V6 工作区事务协调器 - 带快照 - 回滚机制
 
 import { FsSafety } from '../../file/services/FsSafety';
-import {
-  FsService,
-  type FolderPathResult,
-  type WorkspaceConfig,
-} from '../../file/services/FsService';
+import { FsService } from '../../file/services/FsService';
 import { useEditorStore } from '../../editor/state/editorStore';
 import {
   useFileTreeStore,
@@ -22,20 +18,28 @@ import { FileWatcherService } from '../../../services/filewatcher';
 import type { FileChangeEvent } from '../../../services/filewatcher';
 import {
   getBasename,
-  getParentPath,
-  getRelativePath,
   isPathMatch,
-  joinPath,
   normalizePath,
-  resolvePath,
 } from '../../../shared/utils/pathUtils';
 import { t } from '../../../shared/i18n';
+import type { WorkspaceLoadResult } from '../../../types/WorkspaceErrors';
 import {
-  type WorkspaceLoadResult,
-  createWorkspaceLoadError,
-  inferErrorType,
-} from '../../../types/WorkspaceErrors';
-import { showLevel2Toast } from '../../../services/notification/showLevel2Toast';
+  confirmWorkspaceAction,
+  registerWorkspaceConfirmDialogHandler,
+  type WorkspaceConfirmDialogHandler,
+  type WorkspaceConfirmDialogOptions,
+} from './workspaceConfirmPort';
+import { moveWorkspaceNode } from './workspaceNodeMove';
+import {
+  loadWorkspaceConfigFile,
+  saveWorkspaceConfigFile,
+} from './workspaceFilePersistence';
+
+export {
+  registerWorkspaceConfirmDialogHandler,
+  type WorkspaceConfirmDialogHandler,
+  type WorkspaceConfirmDialogOptions,
+};
 
 interface WorkspaceSnapshot {
   folders: WorkspaceFolder[];
@@ -51,42 +55,6 @@ export type Result = { ok: true } | { ok: false; error: string };
 export type CloseWorkspaceResult =
   | { ok: true }
   | { ok: false; reason: 'cancelled' | 'save-failed' };
-
-export interface WorkspaceConfirmDialogOptions {
-  title: string;
-  message: string;
-  description?: string;
-  okLabel?: string;
-  cancelLabel?: string;
-  kind?: 'warning' | 'error' | 'info';
-}
-
-export type WorkspaceConfirmDialogHandler = (
-  options: WorkspaceConfirmDialogOptions,
-) => Promise<boolean>;
-
-let confirmDialogHandler: WorkspaceConfirmDialogHandler | null = null;
-
-export function registerWorkspaceConfirmDialogHandler(
-  handler: WorkspaceConfirmDialogHandler | null,
-): void {
-  confirmDialogHandler = handler;
-}
-
-async function confirmWorkspaceAction(
-  options: WorkspaceConfirmDialogOptions,
-): Promise<boolean> {
-  if (confirmDialogHandler) {
-    return confirmDialogHandler(options);
-  }
-  if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
-    const fullMessage = options.description
-      ? `${options.message}\n\n${options.description}`
-      : options.message;
-    return window.confirm(`${options.title}\n\n${fullMessage}`);
-  }
-  return false;
-}
 
 /**
  * 获取所有脏文件路径
@@ -463,384 +431,17 @@ export const workspaceActions = {
     useWorkspaceStore.getState().setDirty(true);
   },
 
-  moveNode: async (
+  moveNode: (
     sourcePath: string,
     targetPath: string,
     dropPosition: 'inside' | 'above' | 'below',
-  ): Promise<Result> => {
-    try {
-      // 获取源节点信息
-      const rootFolders = useFileTreeStore.getState().rootFolders;
-      let sourceRootPath: string | null = null;
-      let targetRootPath: string | null = null;
-
-      // 找到源和目标所属的根文件夹
-      for (const folder of rootFolders) {
-        const wp = folder.workspacePath;
-        if (isPathMatch(wp, sourcePath)) {
-          sourceRootPath = wp;
-        }
-        if (isPathMatch(wp, targetPath)) {
-          targetRootPath = wp;
-        }
-      }
-
-      if (!sourceRootPath || !targetRootPath) {
-        return { ok: false, error: 'Invalid source or target path' };
-      }
-
-      // 不允许移动到自身或子节点
-      if (isPathMatch(sourcePath, targetPath)) {
-        return { ok: false, error: 'Cannot move to self or descendant' };
-      }
-
-      // 跨驱动器检测（Windows）
-      const sourceDrive = sourcePath.match(/^([a-zA-Z]:)/)?.[1]?.toUpperCase();
-      const targetDrive = targetPath.match(/^([a-zA-Z]:)/)?.[1]?.toUpperCase();
-      if (sourceDrive && targetDrive && sourceDrive !== targetDrive) {
-        return { ok: false, error: t('move.crossDrive') };
-      }
-
-      // 计算新路径
-      const sourceName = getBasename(sourcePath);
-      const newParentPath =
-        dropPosition === 'inside'
-          ? targetPath
-          : getParentPath(targetPath) || targetRootPath;
-
-      const newPath = joinPath(newParentPath, sourceName);
-
-      // 检查是否需要实际移动（同目录不需要移动）
-      const currentParentPath = getParentPath(sourcePath) || sourceRootPath;
-      if (normalizePath(currentParentPath) === normalizePath(newParentPath)) {
-        return { ok: true };
-      }
-
-      // 同名冲突检测
-      const exists = await FsService.checkExists(newPath);
-      if (exists) {
-        const targetDisplayName = getBasename(newParentPath);
-        const confirmed = await confirmWorkspaceAction({
-          title: t('confirm.moveConflictTitle'),
-          message: t('confirm.moveConflict')
-            .replace('{name}', sourceName)
-            .replace('{target}', targetDisplayName),
-          kind: 'warning',
-          okLabel: t('confirm.replace'),
-          cancelLabel: t('confirm.cancel'),
-        });
-        if (!confirmed) {
-          return { ok: true }; // User cancelled, not an error
-        }
-        // Safe replace: rename target to temp, move source, then delete temp
-        // If move fails, restore target from temp
-        const tempPath = newPath + '.writer-move-backup';
-        await FsService.renameNode(newPath, tempPath);
-        try {
-          await FsSafety.flushAffectedFiles(sourcePath);
-          await FsService.renameNode(sourcePath, newPath);
-          // Move succeeded, clean up backup
-          await FsService.deleteNode(tempPath);
-        } catch (moveError) {
-          // Move failed, restore target from backup
-          try {
-            await FsService.renameNode(tempPath, newPath);
-          } catch {
-            // Restore also failed — surface original error
-          }
-          throw moveError;
-        }
-
-        // Also flush affected files in the replaced target
-        await FsSafety.flushAffectedFiles(newPath);
-      } else {
-        // 刷新相关的脏文件
-        await FsSafety.flushAffectedFiles(sourcePath);
-
-        // 执行文件系统移动
-        await FsService.renameNode(sourcePath, newPath);
-      }
-
-      // 更新状态
-      useWorkspaceStore.getState().renameFile(sourcePath, newPath);
-      useEditorStore.getState().renameFile(sourcePath, newPath);
-
-      // 刷新源和目标根文件夹的树
-      const fileTreeStore = useFileTreeStore.getState();
-      if (sourceRootPath === targetRootPath) {
-        const nodes = await FsService.listTree(sourceRootPath);
-        fileTreeStore.setNodes(sourceRootPath, nodes);
-      } else {
-        const sourceNodes = await FsService.listTree(sourceRootPath);
-        const targetNodes = await FsService.listTree(targetRootPath);
-        fileTreeStore.setNodes(sourceRootPath, sourceNodes);
-        fileTreeStore.setNodes(targetRootPath, targetNodes);
-      }
-
-      // 自动展开目标文件夹并选中移动后的节点
-      fileTreeStore.expandNode(newParentPath);
-      fileTreeStore.setSelectedPath(newPath);
-
-      // Show success toast via level2 with success tone
-      const targetDisplayName = getBasename(newParentPath);
-      showLevel2Toast({
-        tone: 'success',
-        source: 'workspace-move',
-        reason: t('move.success')
-          .replace('{name}', sourceName)
-          .replace('{target}', targetDisplayName),
-        dedupeKey: `workspace-move:${newPath}`,
-      });
-
-      return { ok: true };
-    } catch (error) {
-      return { ok: false, error: String(error) };
-    }
-  },
+  ): Promise<Result> => moveWorkspaceNode(sourcePath, targetPath, dropPosition),
 
   // ========== 工作区文件操作 ==========
 
-  saveWorkspaceFile: async (savePath: string): Promise<Result> => {
-    const state = useWorkspaceStore.getState();
+  saveWorkspaceFile: (savePath: string): Promise<Result> =>
+    saveWorkspaceConfigFile(savePath),
 
-    try {
-      // 将文件夹路径转换为相对于工作区文件的相对路径
-      const foldersWithRelativePaths = state.folders.map((f) => ({
-        path: getRelativePath(savePath, f.path),
-        name: f.name,
-      }));
-
-      const config: WorkspaceConfig = {
-        version: 1,
-        folders: foldersWithRelativePaths,
-        state: {
-          openFiles: state.openFiles,
-          activeFile: state.activeFile ?? undefined,
-          sidebarVisible: true,
-        },
-      };
-
-      await FsService.saveWorkspaceFile(savePath, config);
-      useWorkspaceStore.getState().setWorkspaceFile(savePath);
-      useWorkspaceStore.getState().setDirty(false);
-
-      return { ok: true };
-    } catch (error) {
-      return { ok: false, error: String(error) };
-    }
-  },
-
-  loadWorkspaceFile: async (
-    workspacePath: string,
-  ): Promise<WorkspaceLoadResult> => {
-    try {
-      // 先检查工作区文件是否存在
-      const exists = await FsService.checkExists(workspacePath);
-      if (!exists) {
-        return createWorkspaceLoadError(
-          'file-not-found',
-          `Workspace file not found: ${workspacePath}`,
-          workspacePath,
-        );
-      }
-
-      // 解析工作区文件
-      let config: WorkspaceConfig;
-      try {
-        config = await FsService.parseWorkspaceFile(workspacePath);
-      } catch (parseError) {
-        const errorMsg = String(parseError).toLowerCase();
-        // 区分权限错误和解析错误
-        if (
-          errorMsg.includes('permission') ||
-          errorMsg.includes('access') ||
-          errorMsg.includes('denied')
-        ) {
-          return createWorkspaceLoadError(
-            'permission-denied',
-            `Permission denied: ${workspacePath}`,
-            workspacePath,
-          );
-        }
-        return createWorkspaceLoadError(
-          'parse-failed',
-          `Failed to parse workspace file: ${parseError}`,
-          workspacePath,
-        );
-      }
-
-      // 将相对路径解析为绝对路径
-      const absoluteFolderPaths = config.folders.map(
-        (f: { path: string; name?: string }) => ({
-          path: resolvePath(workspacePath, f.path),
-          name: f.name,
-        }),
-      );
-
-      // 批量加载所有文件夹树
-      const paths = absoluteFolderPaths.map((f) => f.path);
-      let batchResult: FolderPathResult[];
-      try {
-        batchResult = await FsService.listTreeBatch(paths);
-      } catch (batchError) {
-        const errorMsg = String(batchError).toLowerCase();
-        if (
-          errorMsg.includes('permission') ||
-          errorMsg.includes('access') ||
-          errorMsg.includes('denied')
-        ) {
-          return createWorkspaceLoadError(
-            'permission-denied',
-            `Permission denied to access workspace folders`,
-            workspacePath,
-          );
-        }
-        throw batchError; // 重新抛出其他错误
-      }
-
-      // 检查是否有文件夹加载失败
-      const failedFolders = batchResult.filter(
-        (r: FolderPathResult) => r.error !== undefined,
-      );
-
-      // 如果有文件夹加载失败，返回第一个错误
-      if (failedFolders.length > 0) {
-        const firstError = failedFolders[0];
-        const errorMsg = firstError.error?.toLowerCase() || '';
-
-        if (
-          errorMsg.includes('permission') ||
-          errorMsg.includes('access') ||
-          errorMsg.includes('denied')
-        ) {
-          return createWorkspaceLoadError(
-            'permission-denied',
-            `Permission denied: ${firstError.path}`,
-            firstError.path,
-          );
-        }
-
-        if (
-          errorMsg.includes('not found') ||
-          errorMsg.includes('does not exist')
-        ) {
-          return createWorkspaceLoadError(
-            'folder-not-found',
-            `Folder not found: ${firstError.path}`,
-            firstError.path,
-          );
-        }
-      }
-
-      const batchResultByPath = new Map(
-        batchResult.map((result: FolderPathResult) => [result.path, result]),
-      );
-      const failedFolderLoads: Array<{ path: string; error: string }> = [];
-      const rootFolders: RootFolderNode[] = [];
-
-      for (const folder of absoluteFolderPaths) {
-        const batchEntry = batchResultByPath.get(folder.path);
-
-        if (batchEntry && batchEntry.error === undefined) {
-          rootFolders.push({
-            workspacePath: folder.path,
-            displayName: folder.name || getBasename(folder.path) || folder.path,
-            tree: batchEntry.nodes,
-          });
-          continue;
-        }
-
-        try {
-          const fallbackNodes = await FsService.listTree(folder.path);
-          rootFolders.push({
-            workspacePath: folder.path,
-            displayName: folder.name || getBasename(folder.path) || folder.path,
-            tree: fallbackNodes,
-          });
-        } catch (fallbackError) {
-          failedFolderLoads.push({
-            path: folder.path,
-            error: String(batchEntry?.error ?? fallbackError),
-          });
-        }
-      }
-
-      if (rootFolders.length === 0 && failedFolderLoads.length > 0) {
-        const firstError = failedFolderLoads[0];
-        const errorMsg = firstError.error.toLowerCase();
-
-        if (
-          errorMsg.includes('permission') ||
-          errorMsg.includes('access') ||
-          errorMsg.includes('denied')
-        ) {
-          return createWorkspaceLoadError(
-            'permission-denied',
-            `Permission denied: ${firstError.path}`,
-            firstError.path,
-          );
-        }
-
-        if (
-          errorMsg.includes('not found') ||
-          errorMsg.includes('does not exist')
-        ) {
-          return createWorkspaceLoadError(
-            'folder-not-found',
-            `Folder not found: ${firstError.path}`,
-            firstError.path,
-          );
-        }
-
-        return createWorkspaceLoadError(
-          'unknown',
-          firstError.error,
-          firstError.path,
-        );
-      }
-
-      // 解析 openFiles 和 activeFile 的相对路径
-      const resolvedOpenFiles =
-        config.state?.openFiles?.map((p: string) =>
-          resolvePath(workspacePath, p),
-        ) || [];
-      const resolvedActiveFile = config.state?.activeFile
-        ? resolvePath(workspacePath, config.state.activeFile)
-        : null;
-
-      // 原子更新所有 store
-      useWorkspaceStore.getState().restoreState({
-        folders: absoluteFolderPaths.map(
-          (f: { path: string; name?: string }, i: number) => ({
-            path: f.path,
-            name: f.name,
-            index: i,
-          }),
-        ),
-        workspaceFile: workspacePath,
-        isDirty: false,
-        openFiles: resolvedOpenFiles,
-        activeFile: resolvedActiveFile,
-      });
-
-      const allPaths = absoluteFolderPaths.map((f: { path: string }) => f.path);
-      useFileTreeStore.getState().setRootFolders(rootFolders);
-      useFileTreeStore.setState({
-        expandedPaths: new Set(allPaths),
-        errorPaths: new Map(
-          failedFolderLoads.map((item) => [item.path, item.error]),
-        ),
-      });
-
-      // 启动文件监听
-      await FileWatcherService.startWatching(allPaths, handleFileChange);
-
-      return { ok: true };
-    } catch (error) {
-      // 对于未知错误，推断错误类型
-      const errorMsg = String(error);
-      const errorType = inferErrorType(errorMsg);
-      return createWorkspaceLoadError(errorType, errorMsg, workspacePath);
-    }
-  },
+  loadWorkspaceFile: (workspacePath: string): Promise<WorkspaceLoadResult> =>
+    loadWorkspaceConfigFile(workspacePath, handleFileChange),
 };
