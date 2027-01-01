@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const currentDir = __dirname;
-const source = readFileSync(join(currentDir, 'Sidebar.tsx'), 'utf-8');
+const source = [
+  readFileSync(join(currentDir, 'useSidebarDragDrop.ts'), 'utf-8'),
+  readFileSync(join(currentDir, 'SidebarTreeItems.tsx'), 'utf-8'),
+].join('\n');
 
 describe('Sidebar drag-move regression markers', () => {
   it('stores drop target state in a ref so document drop handlers can read the latest hover target', () => {

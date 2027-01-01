@@ -35,10 +35,13 @@ describe('build warning regression', () => {
   });
 
   it('keeps workspace actions on a single domain source', () => {
-    const sidebar = readFileSync(
-      join(srcRoot, 'ui', 'sidebar', 'Sidebar.tsx'),
-      'utf-8',
-    );
+    const sidebar = [
+      readFileSync(join(srcRoot, 'ui', 'sidebar', 'Sidebar.tsx'), 'utf-8'),
+      readFileSync(
+        join(srcRoot, 'ui', 'sidebar', 'SidebarTreeItems.tsx'),
+        'utf-8',
+      ),
+    ].join('\n');
     const virtualizedTree = readFileSync(
       join(
         srcRoot,
@@ -73,10 +76,13 @@ describe('build warning regression', () => {
       join(srcRoot, 'domains', 'file', 'services', 'fileActions.ts'),
       'utf-8',
     );
-    const sidebar = readFileSync(
-      join(srcRoot, 'ui', 'sidebar', 'Sidebar.tsx'),
-      'utf-8',
-    );
+    const sidebar = [
+      readFileSync(join(srcRoot, 'ui', 'sidebar', 'Sidebar.tsx'), 'utf-8'),
+      readFileSync(
+        join(srcRoot, 'ui', 'sidebar', 'SidebarTreeItems.tsx'),
+        'utf-8',
+      ),
+    ].join('\n');
     const virtualizedTree = readFileSync(
       join(
         srcRoot,

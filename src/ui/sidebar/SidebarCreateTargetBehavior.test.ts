@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 describe('Sidebar create target wiring', () => {
   const currentDir = dirname(fileURLToPath(import.meta.url));
-  const sidebarSource = readFileSync(join(currentDir, 'Sidebar.tsx'), 'utf-8');
+  const sidebarSource = [
+    readFileSync(join(currentDir, 'Sidebar.tsx'), 'utf-8'),
+    readFileSync(join(currentDir, 'SidebarTreeItems.tsx'), 'utf-8'),
+  ].join('\n');
   const hookSource = readFileSync(
     join(currentDir, 'useCreateEntry.ts'),
     'utf-8',
