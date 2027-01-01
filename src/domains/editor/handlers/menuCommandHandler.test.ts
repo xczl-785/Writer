@@ -13,9 +13,10 @@ vi.mock('../../../services/runtime/ClipboardTextReader', () => ({
   readClipboardPayload: () => readClipboardPayloadMock(),
 }));
 
-vi.mock('../integration', async () => {
-  const actual =
-    await vi.importActual<typeof import('../integration')>('../integration');
+vi.mock('../integration/markdownClipboard', async () => {
+  const actual = await vi.importActual<
+    typeof import('../integration/markdownClipboard')
+  >('../integration/markdownClipboard');
   return {
     ...actual,
     insertClipboardText: (

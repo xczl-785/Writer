@@ -1,13 +1,7 @@
-import type { TriggerSource } from './events';
+import type { TriggerSource, TypewriterMode, TypewriterState } from './events';
 import { hasCrossedOrTouchedThreshold } from './guards';
 
-export type TypewriterMode = 'free' | 'locked';
-
-export type TypewriterState = {
-  mode: TypewriterMode;
-  dynamicAnchorY: number | null;
-  lastTrigger: TriggerSource | null;
-};
+export type { TypewriterMode, TypewriterState };
 
 export const createInitialTypewriterState = (): TypewriterState => ({
   mode: 'free',

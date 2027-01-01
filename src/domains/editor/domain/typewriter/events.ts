@@ -1,5 +1,13 @@
 export type TriggerSource = 'input' | 'ime' | 'arrow' | 'mouse' | 'external';
 
+export type TypewriterMode = 'free' | 'locked';
+
+export type TypewriterState = {
+  mode: TypewriterMode;
+  dynamicAnchorY: number | null;
+  lastTrigger: TriggerSource | null;
+};
+
 export type TypewriterEventType =
   | 'before-input'
   | 'enter-keydown'

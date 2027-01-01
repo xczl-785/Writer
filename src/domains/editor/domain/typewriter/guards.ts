@@ -1,5 +1,8 @@
-import type { TriggerSource, TypewriterEventEnvelope } from './events';
-import type { TypewriterState } from './typewriterStateMachine';
+import type {
+  TriggerSource,
+  TypewriterEventEnvelope,
+  TypewriterState,
+} from './events';
 
 export const hasCrossedOrTouchedThreshold = ({
   previousCaretTop,

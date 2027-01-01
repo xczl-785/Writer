@@ -64,7 +64,7 @@ import {
   useTypewriterAnchor,
 } from '../hooks';
 import { createEditorLayoutModel } from './EditorLayoutModel';
-import { EditorView } from '../view/EditorView';
+import { EditorShell } from '../ui/components/EditorShell';
 import {
   attachEditorMenuBridge,
   createEditorPasteDOMEvents,
@@ -488,7 +488,7 @@ export const EditorImpl = forwardRef<EditorHandle, EditorProps>(
           } viewport-tier-${viewportTier}`}
           style={editorLayoutStyle}
         >
-          <EditorView
+          <EditorShell
             editor={editor}
             setHasEditorWidgetFocus={setHasEditorWidgetFocus}
             onEditorContextMenu={openEditorContextMenu}

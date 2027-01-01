@@ -42,12 +42,6 @@ describe('import path regression', () => {
       'ErrorStates',
       'DeletedFileMarker.tsx',
     );
-    const editorOrchestrator = readSource(
-      'domains',
-      'editor',
-      'core',
-      'EditorOrchestrator.tsx',
-    );
     const toolbarShortcuts = readSource(
       'domains',
       'editor',
@@ -98,12 +92,6 @@ describe('import path regression', () => {
       'menus',
       'BubbleMenu.tsx',
     );
-    const editorView = readSource(
-      'domains',
-      'editor',
-      'view',
-      'EditorView.tsx',
-    );
     const uiOutlineExtractor = readSource(
       'ui',
       'components',
@@ -141,9 +129,6 @@ describe('import path regression', () => {
     expect(deletedFileMarker).toContain(
       "import { workspaceActions } from '../../../domains/workspace/services/workspaceActions';",
     );
-    expect(editorOrchestrator).toContain(
-      "import { EditorImpl } from './EditorImpl';",
-    );
     expect(toolbarShortcuts).toContain(
       "import { TOOLBAR_COMMANDS, type ToolbarCommandId } from '../core/constants';",
     );
@@ -169,9 +154,6 @@ describe('import path regression', () => {
     );
     expect(bubbleMenu).toContain(
       "import { openUrl } from '@tauri-apps/plugin-opener';",
-    );
-    expect(editorView).toContain(
-      "import { EditorShell } from '../ui/components/EditorShell';",
     );
     expect(uiOutlineExtractor).toContain(
       "import { emitTypewriterForceFree } from '../../../domains/editor/domain';",

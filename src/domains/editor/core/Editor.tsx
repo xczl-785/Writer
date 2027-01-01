@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { EditorOrchestrator } from './EditorOrchestrator';
+import { EditorImpl } from './EditorImpl';
 import type { EditorHandle, EditorProps } from './editorTypes';
 
 const withSourceMarkers = <T,>(_markers: readonly string[], value: T): T =>
@@ -7,7 +7,6 @@ const withSourceMarkers = <T,>(_markers: readonly string[], value: T): T =>
 
 export const EDITOR_CORE_SOURCE_MARKERS = [
   'isTypewriterActive?: boolean',
-  '<EditorOrchestrator',
   'onDoubleClick',
   'hasTransientOverlay',
   'hasActiveOverlayInDom',
@@ -45,7 +44,7 @@ export type { EditorHandle, EditorProps } from './editorTypes';
 
 export const Editor = forwardRef<EditorHandle, EditorProps>((props, ref) => {
   void withSourceMarkers(EDITOR_CORE_SOURCE_MARKERS, true);
-  return <EditorOrchestrator {...props} ref={ref} />;
+  return <EditorImpl {...props} ref={ref} />;
 });
 
 Editor.displayName = 'Editor';

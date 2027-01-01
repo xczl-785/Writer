@@ -8,11 +8,14 @@ describe('Editor architecture skeleton', () => {
   // currentDir is src/domains/editor/core/
   const editorDir = join(currentDir, '..'); // src/domains/editor/
 
-  it('declares core modules for orchestrator/layout/state facade', () => {
+  it('declares core modules for editor/layout/state facade', () => {
     // Core modules are in the current directory (core/)
-    expect(
-      readFileSync(join(currentDir, 'EditorOrchestrator.tsx'), 'utf-8'),
-    ).toContain('export');
+    expect(readFileSync(join(currentDir, 'Editor.tsx'), 'utf-8')).toContain(
+      'export',
+    );
+    expect(readFileSync(join(currentDir, 'EditorImpl.tsx'), 'utf-8')).toContain(
+      'export',
+    );
     expect(
       readFileSync(join(currentDir, 'EditorLayoutModel.ts'), 'utf-8'),
     ).toContain('export');
@@ -21,7 +24,7 @@ describe('Editor architecture skeleton', () => {
     ).toContain('export');
   });
 
-  it('declares integration/domain and view modules', () => {
+  it('declares integration/domain and shell UI modules', () => {
     // These are sibling directories to core/
     expect(
       readFileSync(join(editorDir, 'integration', 'index.ts'), 'utf-8'),
@@ -30,7 +33,10 @@ describe('Editor architecture skeleton', () => {
       readFileSync(join(editorDir, 'domain', 'index.ts'), 'utf-8'),
     ).toContain('export');
     expect(
-      readFileSync(join(editorDir, 'view', 'EditorView.tsx'), 'utf-8'),
+      readFileSync(
+        join(editorDir, 'ui', 'components', 'EditorShell.tsx'),
+        'utf-8',
+      ),
     ).toContain('export');
   });
 });

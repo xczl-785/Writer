@@ -16,10 +16,12 @@ import { DEFAULT_TABLE_INSERT } from '../core/constants';
 import {
   executeCopyAsMarkdown,
   executeCopyAsPlainText,
-  executePasteCommand,
+} from '../integration/copyCommandBridge';
+import { executePasteCommand } from '../integration/pasteCommandBridge';
+import {
   insertClipboardHtml,
   insertClipboardText,
-} from '../integration';
+} from '../integration/markdownClipboard';
 
 export type ContextMenuOpener = (event: ReactMouseEvent) => void;
 
