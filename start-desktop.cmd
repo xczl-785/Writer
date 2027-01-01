@@ -12,12 +12,12 @@ if errorlevel 1 (
 
 where cargo >nul 2>nul
 if errorlevel 1 (
-  echo [ERROR] cargo (Rust toolchain) not found in PATH. Please install Rust first.
+  echo [ERROR] cargo ^(Rust toolchain^) not found in PATH. Please install Rust first.
   pause
   exit /b 1
 )
 
-echo Starting Writer desktop client (Tauri dev)...
+echo Starting Writer desktop client ^(Tauri dev^)...
 call pnpm tauri dev
 set EXIT_CODE=%ERRORLEVEL%
 
