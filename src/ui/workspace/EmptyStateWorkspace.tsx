@@ -1,6 +1,7 @@
-﻿import React, { useCallback, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import { Briefcase, FileText, Folder, Sparkles } from 'lucide-react';
 import { t } from '../../shared/i18n';
+import { isLeavingDropZone } from '../../shared/utils/dragLeave';
 import { type RecentItem } from '../../domains/workspace/services/RecentItemsService';
 import { DragDropHint } from '../components/ErrorStates';
 
@@ -76,6 +77,18 @@ export const EmptyStateWorkspace: React.FC<EmptyStateWorkspaceProps> = ({
   const [isLocalDragOver, setIsLocalDragOver] = useState(false);
   const copy = getEmptyStateCopy(mode, workspaceName);
 
+  useEffect(() => {
+    const clearLocalDragOver = () => setIsLocalDragOver(false);
+    window.addEventListener('dragend', clearLocalDragOver);
+    window.addEventListener('drop', clearLocalDragOver);
+    window.addEventListener('blur', clearLocalDragOver);
+    return () => {
+      window.removeEventListener('dragend', clearLocalDragOver);
+      window.removeEventListener('drop', clearLocalDragOver);
+      window.removeEventListener('blur', clearLocalDragOver);
+    };
+  }, []);
+
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsLocalDragOver(true);
@@ -83,7 +96,9 @@ export const EmptyStateWorkspace: React.FC<EmptyStateWorkspaceProps> = ({
 
   const handleDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault();
-    setIsLocalDragOver(false);
+    if (isLeavingDropZone(e.currentTarget, e.relatedTarget)) {
+      setIsLocalDragOver(false);
+    }
   }, []);
 
   const handleDrop = useCallback(

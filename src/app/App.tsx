@@ -61,6 +61,7 @@ import { getWorkspaceIndicatorLabel } from '../domains/workspace/services/worksp
 import { useAppDragDrop } from './hooks/useAppDragDrop';
 import { useAppWindowClose } from './hooks/useAppWindowClose';
 import { useAppRecentItems } from './hooks/useAppRecentItems';
+import { isLeavingDropZone } from '../shared/utils/dragLeave';
 import './App.css';
 
 const OPEN_RECENT_ITEM_EVENT = 'writer:open-recent-item';
@@ -528,7 +529,7 @@ function App() {
                 setIsEditorDragOver(true);
               }}
               onDragLeave={(e) => {
-                if (e.currentTarget === e.target) {
+                if (isLeavingDropZone(e.currentTarget, e.relatedTarget)) {
                   setIsEditorDragOver(false);
                 }
               }}

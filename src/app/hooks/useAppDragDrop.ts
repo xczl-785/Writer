@@ -299,9 +299,19 @@ export function useAppDragDrop({
 
     void registerDragDrop();
 
+    const handleWindowReset = () => {
+      clearDragState();
+    };
+    window.addEventListener('dragend', handleWindowReset);
+    window.addEventListener('drop', handleWindowReset);
+    window.addEventListener('blur', handleWindowReset);
+
     return () => {
       mounted = false;
       unlisten?.();
+      window.removeEventListener('dragend', handleWindowReset);
+      window.removeEventListener('drop', handleWindowReset);
+      window.removeEventListener('blur', handleWindowReset);
     };
   }, [hasWorkspace, mainDropZoneRef, refreshRecentItems, sidebarDropZoneRef]);
 

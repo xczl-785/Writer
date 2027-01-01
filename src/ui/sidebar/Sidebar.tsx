@@ -45,6 +45,7 @@ import {
 import { flattenMultipleRoots } from '../components/VirtualizedFileTree';
 import { VirtualizedFileTree } from '../components/VirtualizedFileTree/VirtualizedFileTree';
 import { normalizePath } from '../../shared/utils/pathUtils';
+import { isLeavingDropZone } from '../../shared/utils/dragLeave';
 import { dispatchExplorerCommand, EXPLORER_COMMANDS } from './explorerCommands';
 import { matchExplorerShortcut } from './explorerKeybindings';
 import { Search, File, FilePlus, FolderPlus, X } from 'lucide-react';
@@ -164,6 +165,18 @@ export function Sidebar({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchActiveIndex, setSearchActiveIndex] = useState(0);
   const [isDragOver, setIsDragOver] = useState(false);
+
+  useEffect(() => {
+    const clearExternalDragOver = () => setIsDragOver(false);
+    window.addEventListener('dragend', clearExternalDragOver);
+    window.addEventListener('drop', clearExternalDragOver);
+    window.addEventListener('blur', clearExternalDragOver);
+    return () => {
+      window.removeEventListener('dragend', clearExternalDragOver);
+      window.removeEventListener('drop', clearExternalDragOver);
+      window.removeEventListener('blur', clearExternalDragOver);
+    };
+  }, []);
   const sidebarRef = useRef<HTMLDivElement>(null);
   const {
     dragState,
@@ -581,7 +594,7 @@ export function Sidebar({
         e.dataTransfer.dropEffect = dragState.isDragging ? 'move' : 'copy';
       }}
       onDragLeave={(e) => {
-        if (e.currentTarget === e.target) {
+        if (isLeavingDropZone(e.currentTarget, e.relatedTarget)) {
           setIsDragOver(false);
         }
       }}
