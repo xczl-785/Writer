@@ -28,7 +28,7 @@ import {
   joinPath,
   normalizePath,
   resolvePath,
-} from '../../../utils/pathUtils';
+} from '../../../shared/utils/pathUtils';
 import { showConfirmDialog } from '../../../ui/components/Dialog';
 import { t } from '../../../shared/i18n';
 import {

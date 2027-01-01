@@ -1,7 +1,7 @@
 // src/domains/file/utils/fileTypeUtils.ts
 // V6.1 单文件拖拽 - 文件类型检查工具（策略模式）
 
-import { getFileExtension } from '../../../utils/pathUtils';
+import { getFileExtension } from '../../../shared/utils/pathUtils';
 
 /**
  * 文件类型策略接口

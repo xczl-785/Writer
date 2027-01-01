@@ -2,7 +2,7 @@ import type { DropHandlerDeps, DropResult } from './types';
 import { getDropTargetDirectory, findRootPath } from '../utils/ghostPathUtils';
 import { isSupportedFile, getUnsupportedMessage } from '../utils/fileTypeUtils';
 import { FsService } from './FsService';
-import { joinPath, normalizePath } from '../../../utils/pathUtils';
+import { joinPath, normalizePath } from '../../../shared/utils/pathUtils';
 import { useDropStore } from '../../../state/slices/dropSlice';
 import { t } from '../../../shared/i18n';
 

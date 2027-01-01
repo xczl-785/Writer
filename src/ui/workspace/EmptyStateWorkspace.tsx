@@ -1,6 +1,6 @@
 ﻿import React, { useCallback, useState } from 'react';
 import { Briefcase, FileText, Folder, Sparkles } from 'lucide-react';
-import { t } from '../../i18n';
+import { t } from '../../shared/i18n';
 import { type RecentItem } from '../../domains/workspace/services/RecentItemsService';
 import { DragDropHint } from '../components/ErrorStates';
 

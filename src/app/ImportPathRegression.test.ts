@@ -104,12 +104,6 @@ describe('import path regression', () => {
       'view',
       'EditorView.tsx',
     );
-    const sharedOutlineExtractor = readSource(
-      'shared',
-      'components',
-      'Outline',
-      'useOutlineExtractor.ts',
-    );
     const uiOutlineExtractor = readSource(
       'ui',
       'components',
@@ -178,9 +172,6 @@ describe('import path regression', () => {
     );
     expect(editorView).toContain(
       "import { EditorShell } from '../ui/components/EditorShell';",
-    );
-    expect(sharedOutlineExtractor).toContain(
-      "import { emitTypewriterForceFree } from '../../../domains/editor/domain';",
     );
     expect(uiOutlineExtractor).toContain(
       "import { emitTypewriterForceFree } from '../../../domains/editor/domain';",

@@ -13,7 +13,7 @@ import { workspaceActions } from '../../../domains/workspace/services/workspaceA
 import { FsSafety } from '../../../domains/file/services/FsSafety';
 import { fileActions } from '../../../domains/file/services/fileActions';
 import { useStatusStore } from '../../../state/slices/statusSlice';
-import { joinPath } from '../../../utils/pathUtils';
+import { joinPath } from '../../../shared/utils/pathUtils';
 import { ChevronDown, ChevronRight, File } from 'lucide-react';
 import { t } from '../../../shared/i18n';
 import {

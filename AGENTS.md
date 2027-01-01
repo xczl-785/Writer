@@ -26,7 +26,7 @@ pnpm uml:gen      # 从 src/ 重新生成 docs/generated/**
 | `src/domains/` | 领域实现：`editor`、`workspace`、`file`、`settings` |
 | `src/services/` | 服务：autosave、error、filewatcher、images、markdown、notification、runtime、startup |
 | `src/ui/` | 界面组件与侧栏等 |
-| `src/state/`、`src/shared/`、`src/utils/`、`src/types/` | 状态切片、共享件、工具、类型 |
+| `src/state/`、`src/shared/`、`src/types/` | 状态切片、共享件（含 `i18n`、`utils`、`components/ContextMenu`）、类型 |
 | `src-tauri/src/` | Rust 系统层：`fs.rs`、`workspace.rs`、`menu.rs`、`watcher.rs`、`security.rs`、`cli.rs` |
 | `scripts/` | 构建与开发辅助脚本（含 `gen-uml.ts`、`perf/`） |
 
@@ -47,5 +47,4 @@ pnpm uml:gen      # 从 src/ 重新生成 docs/generated/**
 - 锁文件只有 `pnpm-lock.yaml`（CI 用 `pnpm install --frozen-lockfile`）；不要用 npm 生成新锁文件。
 - `coverage/` 是测试产物，已列入 `.gitignore`，不要提交它。
 - `src-tauri/src/` 下有 3 个 `.test.ts`（读取 Rust 源码做断言的轻量守卫测试），已由 `vitest.config.ts` 收集，`pnpm test` 会执行。
-- `Dialog`、`Outline` 仍存在 `src/ui/components/**` 与 `src/shared/components/**` 两份平行目录（`ContextMenu` 已收口到 `src/shared/components/ContextMenu/`）；改动前先确认自己面对的是哪一份，不要只改一边。
 - 文档整理与集合治理走 `docs-workflow` 与 `docs-governance`；单篇文档职责问题走 `document-purpose`。

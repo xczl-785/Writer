@@ -49,7 +49,7 @@ import {
 } from './pathing';
 import { flattenMultipleRoots } from '../components/VirtualizedFileTree';
 import { VirtualizedFileTree } from '../components/VirtualizedFileTree/VirtualizedFileTree';
-import { joinPath, normalizePath } from '../../utils/pathUtils';
+import { joinPath, normalizePath } from '../../shared/utils/pathUtils';
 import { dispatchExplorerCommand, EXPLORER_COMMANDS } from './explorerCommands';
 import { matchExplorerShortcut } from './explorerKeybindings';
 import {

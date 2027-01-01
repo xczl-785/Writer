@@ -7,7 +7,7 @@
 import { FilePlus, FolderPlus, FolderMinus, Folder, Copy } from 'lucide-react';
 import type { MenuItem } from '../ContextMenu/contextMenuRegistry';
 import { divider } from '../ContextMenu/contextMenuRegistry';
-import { t } from '../../../i18n';
+import { t } from '../../i18n';
 
 export interface WorkspaceRootMenuContext {
   folderPath: string;

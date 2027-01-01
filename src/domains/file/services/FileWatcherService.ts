@@ -5,7 +5,7 @@
 
 import { listen } from '@tauri-apps/api/event';
 import { invoke } from '@tauri-apps/api/core';
-import { normalizePath } from '../../../utils/pathUtils';
+import { normalizePath } from '../../../shared/utils/pathUtils';
 
 export interface FileChangeEvent {
   type: 'add' | 'change' | 'unlink' | 'unlinkDir' | 'rename';

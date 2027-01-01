@@ -2,7 +2,7 @@
 // V6.1 单文件拖拽 - Ghost Node 路径获取工具函数
 
 import type { RootFolderNode } from '../state/fileStore';
-import { getParentPath } from '../../../utils/pathUtils';
+import { getParentPath } from '../../../shared/utils/pathUtils';
 
 export interface GetDropTargetOptions {
   /** 当前选中的文件/目录路径 */

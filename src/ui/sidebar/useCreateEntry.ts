@@ -11,7 +11,7 @@ import { FsService } from '../../domains/file/services/FsService';
 import { openFile } from '../../domains/workspace/services/WorkspaceManager';
 import { useStatusStore } from '../../state/slices/statusSlice';
 import { ensureMarkdownExtension, hasInvalidNodeName } from './pathing';
-import { joinPath } from '../../utils/pathUtils';
+import { joinPath } from '../../shared/utils/pathUtils';
 import { t } from '../../shared/i18n';
 import { showLevel2Notification } from '../../services/error/level2Notification';
 import { getSidebarErrorMeta } from './sidebarErrorCatalog';

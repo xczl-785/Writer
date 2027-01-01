@@ -1,7 +1,7 @@
 import { useEditorStore } from '../../editor/state/editorStore';
 import { AutosaveService } from './AutosaveService';
 import { ErrorService } from '../../../services/error/ErrorService';
-import { isPathMatch } from '../../../utils/pathUtils';
+import { isPathMatch } from '../../../shared/utils/pathUtils';
 
 export const FsSafety = {
   getAffectedDirtyFiles(path: string): string[] {

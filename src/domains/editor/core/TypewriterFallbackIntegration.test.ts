@@ -19,7 +19,7 @@ describe('Typewriter fallback integration', () => {
       '..',
       '..',
       '..',
-      'shared',
+      'ui',
       'components',
       'Outline',
       'useOutlineExtractor.ts',
