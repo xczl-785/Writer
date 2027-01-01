@@ -3,7 +3,12 @@
 !theme plain
 skinparam packageStyle rectangle
 
+package "app/hooks" {
+  [UseAppDragDropOptions]
+}
 package "domains/editor" {
+  [EditorExtensionOptions]
+  [LoadDocumentHistoryOptions]
   [CursorPosition]
   [FileEditorState]
   [EditorState]
@@ -20,7 +25,7 @@ package "domains/file" {
   [DropHandlerDeps]
   [DropResult]
   [RootFolderNode]
-  .. 8 more ..
+  .. 6 more ..
 }
 package "domains/settings" {
   [SettingsStorageAdapter]
@@ -28,6 +33,9 @@ package "domains/settings" {
   [SettingsActions]
 }
 package "domains/workspace" {
+  [ResolveCreateBasePathInput]
+  [ResolveCreateGhostTargetInput]
+  [CreateGhostTarget]
   [DroppedPathLike]
   [DroppedPathClassification]
   [RecentWorkspace]
@@ -35,14 +43,14 @@ package "domains/workspace" {
   [RecentFile]
   [RecentItemsData]
   [WorkspaceSnapshot]
-  [DetachWorkspaceFolderOptions]
-  [RustLockInfo]
-  [RustWorkspaceLockStatus]
-  .. 5 more ..
+  .. 9 more ..
 }
 package "services/error" {
   [ErrorInfo]
   [ErrorInfoOptions]
+}
+package "services/runtime" {
+  [ClipboardPayload]
 }
 package "shared/components" {
   [ContextMenuProps]
@@ -53,19 +61,25 @@ package "shared/components" {
   [EditorContextMenuActions]
   [CodeBlockContextMenuActions]
   [TableContextMenuActions]
+  [FileTreeMenuNode]
   [FileTreeMenuContext]
-  [MenuItemProps]
-  .. 11 more ..
+  .. 4 more ..
+}
+package "shared/i18n" {
+  [LocalePreferenceAdapter]
 }
 package "state/slices" {
   [DropState]
   [DropActions]
+  [NotificationAction]
+  [NotificationItem]
+  [NotificationState]
+  [NotificationActions]
   [SaveErrorAction]
   [SaveErrorDetails]
   [StatusState]
   [StatusActions]
-  [ViewModeState]
-  [ViewModeActions]
+  .. 2 more ..
 }
 package "types" {
   [WorkspaceLoadError]
@@ -80,28 +94,23 @@ package "ui/components" {
   [BreadcrumbWorkspaceRoot]
   [BubbleMenuProps]
   [FormatButton]
-  [ContextMenuProps]
-  [ContextMenuRegistryImpl]
-  [MenuItemConfig]
-  .. 32 more ..
+  [ConfirmDialogOptions]
+  [FileConflictDialogProps]
+  [FileConflictDialogProps]
+  .. 18 more ..
 }
 package "ui/sidebar" {
   [ExplorerCommandContext]
   [FileTreeNodeProps]
   [InlineInputProps]
-  [GhostNodeState]
-  [MultiRootFileTreeProps]
-  [ResolveCreateBasePathInput]
+  [UseCreateEntryDeps]
+  [UseSidebarDragDropOptions]
   [WorkspaceRootHeaderProps]
 }
 package "ui/workspace" {
   [EmptyStateWorkspaceProps]
 }
 
-"shared/components" --> "ui/components"
-"shared/components" --> "domains/workspace"
-"shared/components" --> "types"
-"ui/components" --> "shared/components"
 "ui/components" --> "domains/workspace"
 "ui/components" --> "types"
 

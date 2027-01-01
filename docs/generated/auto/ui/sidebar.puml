@@ -25,24 +25,18 @@ package "ui/sidebar" {
     + className: string | undefined
     .. 1 more ..
   }
-  class ui.sidebar.GhostNodeState {
-    + parentPath: string | null
-    + type: "file" | "directory"
-    + rootPath: string
-  }
-  class ui.sidebar.MultiRootFileTreeProps {
-    + ghostNode: GhostNodeState | null | undefined
-    + onGhostCommit: ((name: string, trigger: "enter" | "blur") => Promise<void>) | undefined
-    + onGhostCancel: (() => void) | undefined
-    + selectedPath: string | null | undefined
-    + activeFile: string | null | undefined
-    .. 8 more ..
-  }
-  class ui.sidebar.ResolveCreateBasePathInput {
-    + currentPath: string
+  class ui.sidebar.UseCreateEntryDeps {
+    + getRootPathForPath: (path: string | null) => string | null
+    + currentPath: string | null
     + selectedPath: string | null
-    + selectedType: NodeType
+    + selectedNodeType: "file" | "directory" | null
     + activeFile: string | null
+    .. 3 more ..
+  }
+  class ui.sidebar.UseSidebarDragDropOptions {
+    + sidebarRef: React.RefObject<HTMLDivElement | null>
+    + toggleNode: (path: string) => void
+    + showLevel2SidebarError: (error: unknown, source: string, reason: string, suggestion: string) => void
   }
   class ui.sidebar.WorkspaceRootHeaderProps {
     + folder: { workspacePath: string; displayName: string; }
@@ -50,7 +44,7 @@ package "ui/sidebar" {
     + isSelected: boolean | undefined
     + onToggle: () => void
     + onSelect: (() => void) | undefined
-    .. 2 more ..
+    .. 6 more ..
   }
 }
 

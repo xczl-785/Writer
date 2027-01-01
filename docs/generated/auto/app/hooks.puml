@@ -1,0 +1,15 @@
+@startuml app/hooks
+
+!theme plain
+skinparam classAttributeIconSize 0
+
+package "app/hooks" {
+  class app.hooks.UseAppDragDropOptions {
+    + hasWorkspace: boolean
+    + sidebarDropZoneRef: React.RefObject<HTMLDivElement | null>
+    + mainDropZoneRef: React.RefObject<HTMLElement | null>
+    + refreshRecentItems: () => Promise<void>
+  }
+}
+
+@enduml

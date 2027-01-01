@@ -1,0 +1,13 @@
+@startuml shared/i18n
+
+!theme plain
+skinparam classAttributeIconSize 0
+
+package "shared/i18n" {
+  class shared.i18n.LocalePreferenceAdapter {
+    + get: LocalePreference
+    + set: (preference: import("E:/Project/Writer/src/shared/i18n/index").LocalePreference) => void
+  }
+}
+
+@enduml

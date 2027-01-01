@@ -12,9 +12,11 @@ package "services/error" {
   }
   class services.error.ErrorInfoOptions {
     + category: SaveErrorCategory | undefined
+    + level: NotificationLevel | undefined
+    + source: string | undefined
     + reason: string | undefined
     + suggestion: string | undefined
-    + action: SaveErrorAction | undefined
+    .. 3 more ..
   }
 }
 

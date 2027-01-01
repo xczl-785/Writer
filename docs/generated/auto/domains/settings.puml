@@ -10,12 +10,12 @@ package "domains/settings" {
     + removeItem: (key: string) => void
   }
   class domains.settings.SettingsState {
-    + localePreference: SettingsLocalePreference
+    + localePreference: LocalePreference
     + typewriterEnabledByUser: boolean
     + focusZenEnabledByUser: boolean
   }
   class domains.settings.SettingsActions {
-    + setLocalePreference: (preference: import("E:/Project/Writer/src/domains/settings/state/settingsStore").SettingsLocalePreference) => void
+    + setLocalePreference: (preference: import("E:/Project/Writer/src/shared/i18n/index").LocalePreference) => void
     + setTypewriterEnabledByUser: (enabled: boolean) => void
     + setFocusZenEnabledByUser: (enabled: boolean) => void
   }

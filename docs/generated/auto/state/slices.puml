@@ -15,6 +15,31 @@ package "state/slices" {
     + reset: () => void
     + checkTimeout: (timeoutMs?: number | undefined) => boolean
   }
+  class state.slices.NotificationAction {
+    + label: string
+    + run: () => void
+  }
+  class state.slices.NotificationItem {
+    + id: string
+    + level: NotificationLevel
+    + tone: NotificationTone | undefined
+    + source: string
+    + category: NotificationCategory
+    .. 7 more ..
+  }
+  class state.slices.NotificationState {
+    + level1Notification: NotificationItem | null
+    + level2Notification: NotificationItem | null
+    + level3Notification: NotificationItem | null
+  }
+  class state.slices.NotificationActions {
+    + showNotification: NotificationItem
+    + dismissNotification: (id: string) => void
+    + dismissLevel1: (source?: string | undefined) => void
+    + dismissLevel2: () => void
+    + dismissLevel3: () => void
+    .. 1 more ..
+  }
   class state.slices.SaveErrorAction {
     + label: string
     + run: () => void
@@ -37,7 +62,8 @@ package "state/slices" {
     + markDirty: () => void
     + markSaving: (path: string) => void
     + markSaved: (message?: string | undefined) => void
-    + setSaveError: (reason: string, suggestion: string, options?: { category?: import("E:/Project/Writer/src/state/slices/statusSlice").SaveErrorCategory | undefined; action?: import("E:/Project/Writer/src/state/slices/statusSlice").SaveErrorAction | undefined; } | undefined) => void
+    + markSaveFailed: (message?: string | null | undefined) => void
+    .. 1 more ..
   }
   class state.slices.ViewModeState {
     + isZen: boolean

@@ -67,9 +67,9 @@ package "domains/file" {
     + setRootFolders: (folders: import("E:/Project/Writer/src/domains/file/state/fileStore").RootFolderNode[]) => void
     + addRootFolder: (folder: import("E:/Project/Writer/src/domains/file/state/fileStore").RootFolderNode) => void
     + removeRootFolder: (path: string) => void
-    + updateRootFolderName: (path: string, name: string) => void
     + moveRootFolderUp: (path: string) => void
-    .. 11 more ..
+    + moveRootFolderDown: (path: string) => void
+    .. 10 more ..
   }
   class domains.file.FileTreeNodeProps {
     + node: FileNode
@@ -83,19 +83,6 @@ package "domains/file" {
     + onCancel: (trigger: import("E:/Project/Writer/src/domains/file/ui/InlineInput").InlineCancelTrigger) => void
     + className: string | undefined
     .. 1 more ..
-  }
-  class domains.file.GhostNodeState {
-    + parentPath: string | null
-    + type: "file" | "directory"
-    + rootPath: string
-  }
-  class domains.file.MultiRootFileTreeProps {
-    + ghostNode: GhostNodeState | null | undefined
-    + onGhostCommit: ((name: string, trigger: "enter" | "blur") => Promise<void>) | undefined
-    + onGhostCancel: (() => void) | undefined
-    + selectedPath: string | null | undefined
-    + activeFile: string | null | undefined
-    .. 8 more ..
   }
   class domains.file.FileTypePolicy {
     + name: string

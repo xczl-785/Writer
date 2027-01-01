@@ -4,6 +4,13 @@
 skinparam classAttributeIconSize 0
 
 package "domains/editor" {
+  class domains.editor.EditorExtensionOptions {
+    + activeFile: string | null
+  }
+  class domains.editor.LoadDocumentHistoryOptions {
+    + depth: number
+    + newGroupDelay: number
+  }
   class domains.editor.CursorPosition {
     + line: number
     + column: number

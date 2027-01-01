@@ -1,0 +1,13 @@
+@startuml services/runtime
+
+!theme plain
+skinparam classAttributeIconSize 0
+
+package "services/runtime" {
+  class services.runtime.ClipboardPayload {
+    + html: string | null
+    + text: string | null
+  }
+}
+
+@enduml

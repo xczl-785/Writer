@@ -39,90 +39,6 @@ package "ui/components" {
     + isActive: (editor: import("E:/Project/Writer/node_modules/@tiptap/core/dist/index").Editor) => boolean
     + action: (editor: import("E:/Project/Writer/node_modules/@tiptap/core/dist/index").Editor) => void
   }
-  class ui.components.ContextMenuProps {
-    + isOpen: boolean
-    + x: number
-    + y: number
-    + items: MenuItem[]
-    + onClose: () => void
-  }
-  class ui.components.ContextMenuRegistryImpl {
-    + menus: MenuItem[]>
-  }
-  class ui.components.MenuItemConfig {
-    + id: string
-    + label: string
-    + shortcut: string | undefined
-    + icon: React.ReactNode
-    + danger: boolean | undefined
-    .. 2 more ..
-  }
-  class ui.components.MenuDividerConfig {
-    + type: "divider"
-  }
-  class ui.components.ContextMenuConfig {
-    + context: string
-    + items: MenuItem[]
-  }
-  class ui.components.EditorContextMenuActions {
-    + onPaste: () => void
-    + onSelectAll: () => void
-    + onCopyFullText: () => void
-    + onInsertTable: () => void
-    + onInsertQuote: () => void
-  }
-  class ui.components.CodeBlockContextMenuActions {
-    + onCopyCodeBlock: () => void
-    + onChangeLanguage: () => void
-    + onFormatCode: () => void
-  }
-  class ui.components.TableContextMenuActions {
-    + onInsertRowAbove: () => void
-    + onInsertRowBelow: () => void
-    + onDeleteRow: () => void
-    + onInsertColumnLeft: () => void
-    + onInsertColumnRight: () => void
-    .. 25 more ..
-  }
-  class ui.components.FileTreeMenuContext {
-    + node: FileNode
-    + onNewFile: () => void
-    + onNewFolder: () => void
-    + onRename: () => void
-    + onRevealInFinder: () => void
-    .. 3 more ..
-  }
-  class ui.components.MenuItemProps {
-    + item: MenuItemConfig
-    + isFocused: boolean
-    + onClose: () => void
-  }
-  class ui.components.ContextMenuState {
-    + isOpen: boolean
-    + x: number
-    + y: number
-    + items: MenuItem[]
-  }
-  class ui.components.UseContextMenuResult {
-    + state: ContextMenuState
-    + open: (x: number, y: number, items: import("E:/Project/Writer/src/ui/components/ContextMenu/contextMenuRegistry").MenuItem[]) => void
-    + close: () => void
-    + toggle: (x: number, y: number, items: import("E:/Project/Writer/src/ui/components/ContextMenu/contextMenuRegistry").MenuItem[]) => void
-  }
-  class ui.components.WorkspaceRootMenuContext {
-    + folderPath: string
-    + displayName: string
-    + onRename: () => void
-    + onRemove: () => void
-    + onRevealInFinder: () => void
-    .. 1 more ..
-  }
-  class ui.components.EmptyAreaMenuContext {
-    + onAddFolderToWorkspace: () => void
-    + onNewFile: () => void
-    + onNewFolder: () => void
-    + hasWorkspace: boolean
-  }
   class ui.components.ConfirmDialogOptions {
     + title: string
     + message: string
@@ -240,7 +156,7 @@ package "ui/components" {
     + activeFile: string | null
     + renamingPath: string | null
     + renameTrigger: number
-    .. 7 more ..
+    .. 8 more ..
   }
   class ui.components.ListImperativeAPI {
     + element: HTMLDivElement | null
@@ -251,7 +167,7 @@ package "ui/components" {
     + selectedPath: string | null
     + activeFile: string | null
     + renamingPath: string | null
-    .. 10 more ..
+    .. 11 more ..
   }
 }
 

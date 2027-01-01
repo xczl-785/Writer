@@ -4,6 +4,24 @@
 skinparam classAttributeIconSize 0
 
 package "domains/workspace" {
+  class domains.workspace.ResolveCreateBasePathInput {
+    + currentPath: string
+    + selectedPath: string | null
+    + selectedType: NodeType
+    + activeFile: string | null
+  }
+  class domains.workspace.ResolveCreateGhostTargetInput {
+    + type: "file" | "directory"
+    + rootPath: string
+    + targetPath: string | null
+    + targetType: NodeType
+    + activeFile: string | null
+  }
+  class domains.workspace.CreateGhostTarget {
+    + parentPath: string | null
+    + type: "file" | "directory"
+    + rootPath: string
+  }
   class domains.workspace.DroppedPathLike {
     + path: string | undefined
   }
@@ -47,6 +65,14 @@ package "domains/workspace" {
     + markDirty: boolean
     + persist: boolean
   }
+  class domains.workspace.WorkspaceConfirmDialogOptions {
+    + title: string
+    + message: string
+    + description: string | undefined
+    + okLabel: string | undefined
+    + cancelLabel: string | undefined
+    .. 1 more ..
+  }
   class domains.workspace.RustLockInfo {
     + pid: number
     + locked_at: number
@@ -85,8 +111,8 @@ package "domains/workspace" {
     + setDirty: (dirty: boolean) => void
     + addFolder: (folder: import("E:/Project/Writer/src/domains/workspace/state/workspaceStore").WorkspaceFolder) => void
     + removeFolder: (path: string) => void
-    + renameFolder: (path: string, name: string) => void
-    .. 10 more ..
+    + reorderFolders: (fromIndex: number, toIndex: number) => void
+    .. 9 more ..
   }
 }
 
