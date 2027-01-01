@@ -86,3 +86,112 @@ describe('MarkdownService shared manager', () => {
     expect(output).toContain('# Title');
   });
 });
+
+describe('MarkdownService empty list item &nbsp; regression', () => {
+  it('serializes and re-parses empty bullet list items without leaking &nbsp;', async () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: '111' }] },
+        {
+          type: 'bulletList',
+          content: [
+            {
+              type: 'listItem',
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [{ type: 'text', text: '1111' }],
+                },
+              ],
+            },
+            {
+              type: 'listItem',
+              content: [{ type: 'paragraph' }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const md = await MarkdownService.serialize(doc);
+    expect(md).not.toContain('&nbsp;');
+
+    const reparsed = (await MarkdownService.parse(md)) as {
+      content: Array<{
+        type: string;
+        content?: Array<{
+          type: string;
+          content?: Array<{ type: string; content?: unknown[] }>;
+        }>;
+      }>;
+    };
+    const bulletList = reparsed.content.find((n) => n.type === 'bulletList');
+    expect(bulletList?.content).toHaveLength(2);
+    expect(bulletList?.content?.[1]?.content?.[0]?.content ?? []).toEqual([]);
+  });
+
+  it('serializes and re-parses empty ordered and task list items without leaking &nbsp;', async () => {
+    const orderedDoc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'orderedList',
+          content: [
+            {
+              type: 'listItem',
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [{ type: 'text', text: 'first' }],
+                },
+              ],
+            },
+            { type: 'listItem', content: [{ type: 'paragraph' }] },
+          ],
+        },
+      ],
+    };
+    const orderedMd = await MarkdownService.serialize(orderedDoc);
+    expect(orderedMd).not.toContain('&nbsp;');
+    const reparsedOrdered = await MarkdownService.parse(orderedMd);
+    expect(JSON.stringify(reparsedOrdered)).not.toContain('&nbsp;');
+
+    const taskDoc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'taskList',
+          content: [
+            {
+              type: 'taskItem',
+              attrs: { checked: false },
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [{ type: 'text', text: 'todo' }],
+                },
+              ],
+            },
+            {
+              type: 'taskItem',
+              attrs: { checked: false },
+              content: [{ type: 'paragraph' }],
+            },
+          ],
+        },
+      ],
+    };
+    const taskMd = await MarkdownService.serialize(taskDoc);
+    expect(taskMd).not.toContain('&nbsp;');
+    const reparsedTask = await MarkdownService.parse(taskMd);
+    expect(JSON.stringify(reparsedTask)).not.toContain('&nbsp;');
+  });
+
+  it('normalizes legacy files containing &nbsp; in list items back to empty paragraphs', async () => {
+    const legacyMd =
+      '111\n\n- 1111\n- &nbsp;\n\n1. aaa\n2. &nbsp;\n\n- [ ] todo\n- [ ] &nbsp;';
+    const parsed = await MarkdownService.parse(legacyMd);
+    expect(JSON.stringify(parsed)).not.toContain('&nbsp;');
+  });
+});

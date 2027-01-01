@@ -1,7 +1,14 @@
+import type {
+  JSONContent,
+  MarkdownParseHelpers,
+  MarkdownRendererHelpers,
+  MarkdownToken,
+  RenderContext,
+} from '@tiptap/core';
 import { MarkdownManager } from '@tiptap/markdown';
 import StarterKit from '@tiptap/starter-kit';
 import Highlight from '@tiptap/extension-highlight';
-import { TaskItem, TaskList } from '@tiptap/extension-list';
+import { ListItem, TaskItem, TaskList } from '@tiptap/extension-list';
 import Image from '@tiptap/extension-image';
 import { Table } from '@tiptap/extension-table';
 import TableRow from '@tiptap/extension-table-row';
@@ -9,6 +16,99 @@ import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
 
 export type EditorJSON = Record<string, unknown>;
+
+const EMPTY_PARAGRAPH_PLACEHOLDER = '&nbsp;';
+const NBSP_CHAR = '\u00A0';
+
+function isEmptyParagraphNode(node: JSONContent | undefined): boolean {
+  if (!node || node.type !== 'paragraph') return false;
+  return !Array.isArray(node.content) || node.content.length === 0;
+}
+
+function isPlaceholderParagraphNode(node: JSONContent | undefined): boolean {
+  if (!node || node.type !== 'paragraph') return false;
+  const content = node.content;
+  if (!Array.isArray(content) || content.length !== 1) return false;
+  const only = content[0];
+  return (
+    only?.type === 'text' &&
+    (only.text === EMPTY_PARAGRAPH_PLACEHOLDER || only.text === NBSP_CHAR)
+  );
+}
+
+function normalizeParsedListItem(
+  parsed: JSONContent | JSONContent[],
+): JSONContent | JSONContent[] {
+  if (Array.isArray(parsed)) {
+    return parsed.map((item) => normalizeParsedListItem(item) as JSONContent);
+  }
+  if (!parsed || !Array.isArray(parsed.content)) {
+    return parsed;
+  }
+  return {
+    ...parsed,
+    content: parsed.content.map((child) =>
+      isPlaceholderParagraphNode(child) ? { ...child, content: [] } : child,
+    ),
+  };
+}
+
+function stripLeadingEmptyPlaceholder(
+  node: JSONContent,
+  rendered: string,
+): string {
+  const firstChild = Array.isArray(node.content) ? node.content[0] : undefined;
+  if (!isEmptyParagraphNode(firstChild)) {
+    return rendered;
+  }
+  return rendered.replace(
+    /^(\s*(?:[-+*]|\d+\.)\s+(?:\[[ xX]\]\s+)?)&nbsp;(?=\r?\n|$)/,
+    '$1',
+  );
+}
+
+const baseListItemParse = ListItem.config.parseMarkdown;
+const baseListItemRender = ListItem.config.renderMarkdown;
+const baseTaskItemParse = TaskItem.config.parseMarkdown;
+const baseTaskItemRender = TaskItem.config.renderMarkdown;
+
+const MarkdownListItem = ListItem.extend({
+  parseMarkdown(token: MarkdownToken, helpers: MarkdownParseHelpers) {
+    const parsed = baseListItemParse
+      ? baseListItemParse.call(this, token, helpers)
+      : [];
+    return normalizeParsedListItem(parsed);
+  },
+  renderMarkdown(
+    node: JSONContent,
+    helpers: MarkdownRendererHelpers,
+    ctx: RenderContext,
+  ) {
+    const rendered = baseListItemRender
+      ? baseListItemRender.call(this, node, helpers, ctx)
+      : '';
+    return stripLeadingEmptyPlaceholder(node, rendered);
+  },
+});
+
+const MarkdownTaskItem = TaskItem.extend({
+  parseMarkdown(token: MarkdownToken, helpers: MarkdownParseHelpers) {
+    const parsed = baseTaskItemParse
+      ? baseTaskItemParse.call(this, token, helpers)
+      : [];
+    return normalizeParsedListItem(parsed);
+  },
+  renderMarkdown(
+    node: JSONContent,
+    helpers: MarkdownRendererHelpers,
+    ctx: RenderContext,
+  ) {
+    const rendered = baseTaskItemRender
+      ? baseTaskItemRender.call(this, node, helpers, ctx)
+      : '';
+    return stripLeadingEmptyPlaceholder(node, rendered);
+  },
+});
 
 /**
  * Schema-contributing extensions consumed by the Markdown manager.
@@ -23,10 +123,11 @@ export type EditorJSON = Record<string, unknown>;
  * `src/domains/editor/__tests__/schemaConsistency.test.ts`.
  */
 export const markdownExtensions = [
-  StarterKit,
+  StarterKit.configure({ listItem: false }),
+  MarkdownListItem,
   Highlight,
   TaskList,
-  TaskItem.configure({ nested: true }),
+  MarkdownTaskItem.configure({ nested: true }),
   Image,
   Table.configure({
     resizable: true,
