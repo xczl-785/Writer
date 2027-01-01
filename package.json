@@ -6,6 +6,7 @@
   "scripts": {
     "predev": "node scripts/prepare-dev-port.mjs",
     "dev": "vite --host 127.0.0.1 --port 43173 --strictPort",
+    "dev:desktop": "tauri dev",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run src",
