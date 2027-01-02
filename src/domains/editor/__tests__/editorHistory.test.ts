@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Editor } from '@tiptap/core';
-import Document from '@tiptap/extension-document';
-import Paragraph from '@tiptap/extension-paragraph';
-import Text from '@tiptap/extension-text';
-import { UndoRedo } from '@tiptap/extensions';
+import StarterKit from '@tiptap/starter-kit';
 import type { JSONContent } from '@tiptap/core';
 import { LoadDocument } from '../extensions/loadDocument';
 
@@ -38,7 +35,7 @@ interface Harness {
 function createHarness(): Harness {
   const onUpdate = vi.fn();
   const editor = new Editor({
-    extensions: [Document, Paragraph, Text, UndoRedo, LoadDocument],
+    extensions: [StarterKit, LoadDocument],
     content: '',
     onUpdate: () => {
       onUpdate();
@@ -78,7 +75,7 @@ describe('editor-history capability', () => {
 
     editor.commands.loadDocument(docA);
     // Simulate a real user edit — this DOES go on the stack.
-    editor.chain().focus().insertContent(' edited').run();
+    editor.chain().focus('end').insertContent(' edited').run();
     expect(text(editor)).toBe('Alpha content edited');
 
     // Switch to file B.
@@ -103,7 +100,7 @@ describe('editor-history capability', () => {
     expect(onUpdate).not.toHaveBeenCalled();
 
     // Sanity check: a real edit DOES fire onUpdate.
-    editor.chain().focus().insertContent('!').run();
+    editor.chain().focus('end').insertContent('!').run();
     expect(onUpdate).toHaveBeenCalled();
   });
 
@@ -124,7 +121,7 @@ describe('editor-history capability', () => {
     const { editor } = harness;
 
     editor.commands.loadDocument(docA);
-    editor.chain().focus().insertContent(' more').run();
+    editor.chain().focus('end').insertContent(' more').run();
     expect(text(editor)).toBe('Alpha content more');
 
     editor.commands.undo();
